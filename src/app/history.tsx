@@ -1,11 +1,5 @@
 import { router } from "expo-router";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import Layout from "../components/Layout";
 import { MessageRole } from "../constants/message";
 import { useChatStore } from "../stores/chat";
@@ -102,34 +96,29 @@ export default function HistoryScreen() {
                     <Card
                       key={conversation.id}
                       className="mb-4 rounded-2xl bg-transparent border border-core-stroke"
+                      onPress={() => openConversation(conversation.id)}
                     >
-                      <View className="flex-row items-start gap-2">
-                        <Pressable
-                          className="flex-1"
-                          onPress={() => openConversation(conversation.id)}
-                          accessibilityRole="button"
-                        >
-                          <View className="flex-row items-baseline justify-between gap-3">
-                            <Text
-                              className="flex-1 text-base font-semibold text-text-primary"
-                              numberOfLines={1}
-                            >
-                              {conversation.title}
-                            </Text>
-                            <ActionDropdown
-                              iconVariant="ghost"
-                              icon="dots-horizontal"
-                              iconProvider="MaterialCommunityIcons"
-                              options={dropdownOptions(conversation.id)}
-                            />
-                          </View>
+                      <View className="gap-2">
+                        <View className="flex-row items-baseline justify-between gap-3">
                           <Text
-                            className="mt-2 text-sm text-text-secondary"
-                            numberOfLines={2}
+                            className="flex-1 text-base font-semibold text-text-primary"
+                            numberOfLines={1}
                           >
-                            {preview}
+                            {conversation.title}
                           </Text>
-                        </Pressable>
+                          <ActionDropdown
+                            iconVariant="ghost"
+                            icon="dots-horizontal"
+                            iconProvider="MaterialCommunityIcons"
+                            options={dropdownOptions(conversation.id)}
+                          />
+                        </View>
+                        <Text
+                          className="mt-2 text-sm text-text-secondary"
+                          numberOfLines={2}
+                        >
+                          {preview}
+                        </Text>
                       </View>
                     </Card>
                   );

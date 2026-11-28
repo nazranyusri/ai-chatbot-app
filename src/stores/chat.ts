@@ -13,12 +13,17 @@ interface ChatStore {
   hasHydrated: boolean;
   hydrationError: string | null;
   createConversation: () => string;
+  deleteConversation: (conversationId: string) => void;
   addMessage: (
     conversationId: string,
     role: MessageRole,
     content: string,
   ) => void;
-  deleteConversation: (conversationId: string) => void;
+  editMessage: (
+    conversationId: string,
+    messageId: string,
+    newContent: string,
+  ) => void;
   setHasHydrated: () => void;
   setHydrationError: (message: string) => void;
 }
@@ -57,6 +62,13 @@ export const useChatStore = create<ChatStore>()(
 
         return conversation.id;
       },
+
+      deleteConversation: (conversationId) =>
+        set((state) => ({
+          conversations: state.conversations.filter(
+            (conversation) => conversation.id !== conversationId,
+          ),
+        })),
 
       addMessage: (conversationId, role, content) => {
         const normalizedContent = content.trim();
@@ -103,14 +115,47 @@ export const useChatStore = create<ChatStore>()(
         });
       },
 
-      deleteConversation: (conversationId) =>
-        set((state) => ({
-          conversations: state.conversations.filter(
-            (conversation) => conversation.id !== conversationId,
-          ),
-        })),
+      editMessage: (conversationId, messageId, newContent) => {
+        const normalizedContent = newContent.trim();
+        if (!normalizedContent) return;
+
+        set((state) => {
+          const conversation = state.conversations.find(
+            (item) => item.id === conversationId,
+          );
+          if (!conversation) {
+            throw new Error(`Conversation "${conversationId}" was not found.`);
+          }
+
+          const messageIndex = conversation.messages.findIndex(
+            (message) => message.id === messageId,
+          );
+          if (messageIndex === -1) {
+            throw new Error(`Message "${messageId}" was not found.`);
+          }
+
+          const updatedMessage: Message = {
+            ...conversation.messages[messageIndex],
+            content: normalizedContent,
+          };
+          const updatedConversation: Chat = {
+            ...conversation,
+            messages: [
+              ...conversation.messages.slice(0, messageIndex),
+              updatedMessage,
+            ],
+          };
+
+          return {
+            conversations: state.conversations.map((item) =>
+              item.id === conversationId ? updatedConversation : item,
+            ),
+          };
+        });
+      },
 
       setHasHydrated: () => set({ hasHydrated: true }),
+
       setHydrationError: (message) => set({ hydrationError: message }),
     }),
     {

@@ -10,7 +10,7 @@ interface PromptTextInputProps {
   onPress: () => void;
 }
 
-const MAX_INPUT_HEIGHT = 123;
+export const MAX_INPUT_HEIGHT = 123;
 const SINGLE_LINE_HEIGHT = 19;
 
 export default function PromptTextInput({
