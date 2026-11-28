@@ -1,13 +1,18 @@
 import { Pressable } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { ComponentProps } from "react";
-
-type IoniconName = ComponentProps<typeof Ionicons>["name"];
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import {
+  IconButtonName,
+  IconButtonProvider,
+  IconButtonVariant,
+  IoniconName,
+  MaterialCommunityIconName,
+} from "../schemas/component";
 
 interface ButtonProps {
-  variant: "primary" | "secondary" | "ghost";
+  variant: IconButtonVariant;
   buttonClassName?: string;
-  icon: IoniconName;
+  icon: IconButtonName;
+  iconProvider?: IconButtonProvider;
   iconSize?: number;
   onPress: () => void;
   disabled?: boolean;
@@ -18,6 +23,7 @@ export default function IconButton({
   variant,
   buttonClassName,
   icon,
+  iconProvider = "Ionicons",
   iconSize = 20,
   onPress,
   disabled,
@@ -56,7 +62,19 @@ export default function IconButton({
       disabled={disabled}
       accessibilityRole="button"
     >
-      <Ionicons name={icon} size={iconSize} color={getIconColor()} />
+      {iconProvider === "MaterialCommunityIcons" ? (
+        <MaterialCommunityIcons
+          name={icon as MaterialCommunityIconName}
+          size={iconSize}
+          color={getIconColor()}
+        />
+      ) : (
+        <Ionicons
+          name={icon as IoniconName}
+          size={iconSize}
+          color={getIconColor()}
+        />
+      )}
     </Pressable>
   );
 }

@@ -16,12 +16,12 @@ interface Actionable {
 }
 
 const userActionables: Actionable[] = [
-  { id: 1, icon: "copy-outline", onPress: () => {} },
+  // { id: 1, icon: "copy-outline", onPress: () => {} },
   { id: 2, icon: "pencil-outline", onPress: () => {} },
 ];
 
 const assistantActionables: Actionable[] = [
-  { id: 1, icon: "copy-outline", onPress: () => {} },
+  // { id: 1, icon: "copy-outline", onPress: () => {} },
   { id: 2, icon: "sync", onPress: () => {} },
 ];
 
@@ -35,7 +35,7 @@ export default function ChatWrapper({ contexts }: ChatWrapperProps) {
   );
 
   const renderAssistantMessage = (message: string) => (
-    <View className="max-w-[75%] self-start">
+    <View className="max-w-[75%]">
       <Text className="text-text-primary">{message}</Text>
     </View>
   );

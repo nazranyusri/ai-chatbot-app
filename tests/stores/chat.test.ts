@@ -78,4 +78,17 @@ describe("chat store", () => {
       .conversations.find((conversation) => conversation.id === conversationId);
     expect(restoredConversation?.messages[0]?.content).toBe("Saved question");
   });
+
+  it("deletes only the selected conversation", () => {
+    const firstConversationId = useChatStore.getState().createConversation();
+    const secondConversationId = useChatStore.getState().createConversation();
+
+    useChatStore.getState().deleteConversation(firstConversationId);
+
+    expect(
+      useChatStore
+        .getState()
+        .conversations.map((conversation) => conversation.id),
+    ).toEqual([secondConversationId]);
+  });
 });

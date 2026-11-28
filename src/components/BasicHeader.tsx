@@ -22,8 +22,6 @@ export default function BasicHeader({
   const handleBack = () => {
     if (onBackPress) {
       onBackPress();
-    } else if (router.canGoBack()) {
-      router.back();
     } else if (defaultBackRoute) {
       router.replace(defaultBackRoute as any);
     }

@@ -1,5 +1,11 @@
 import { router } from "expo-router";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import Layout from "../components/Layout";
 import { MessageRole } from "../constants/message";
 import { useChatStore } from "../stores/chat";
@@ -8,17 +14,34 @@ import Card from "../components/Card";
 import { useMemo } from "react";
 import ExceptionCard from "../components/ExceptionCard";
 import Button from "../components/Button";
+import ActionDropdown from "../components/ActionDropdown";
 
 export default function HistoryScreen() {
   const hasHydrated = useChatStore((state) => state.hasHydrated);
   const hydrationError = useChatStore((state) => state.hydrationError);
   const conversations = useChatStore((state) => state.conversations);
+  const deleteConversation = useChatStore((state) => state.deleteConversation);
 
   const orderedConversations = useMemo(() => {
     return [...conversations].sort((a, b) =>
       b.updatedAt.localeCompare(a.updatedAt),
     );
   }, [conversations]);
+
+  const openConversation = (conversationId: string) => {
+    router.push({
+      pathname: "/chat/[chatId]",
+      params: { chatId: conversationId },
+    });
+  };
+
+  const dropdownOptions = (conversationId: string) => [
+    {
+      label: "Delete",
+      destructive: true,
+      onPress: () => deleteConversation(conversationId),
+    },
+  ];
 
   if (!hasHydrated) {
     return (
@@ -32,7 +55,11 @@ export default function HistoryScreen() {
 
   return (
     <Layout>
-      <BasicHeader defaultBackRoute="/" title="Chat history" />
+      <BasicHeader
+        onBackPress={() => router.push("/")}
+        defaultBackRoute="/"
+        title="Chat history"
+      />
       <View className="flex-1 w-full items-center">
         <View className="w-full max-w-3xl">
           {hydrationError && (
@@ -45,8 +72,8 @@ export default function HistoryScreen() {
           {orderedConversations.length === 0 ? (
             <View>
               <ExceptionCard
-                title="No saved conversations"
-                message="You haven't saved any conversations yet"
+                title="No recent conversations"
+                message="Start a new chat to see your conversation history here."
               />
               <View className="self-center mt-8">
                 <Button
@@ -75,32 +102,35 @@ export default function HistoryScreen() {
                     <Card
                       key={conversation.id}
                       className="mb-4 rounded-2xl bg-transparent border border-core-stroke"
-                      onPress={() => {
-                        router.push({
-                          pathname: "/chat/[chatId]",
-                          params: { chatId: conversation.id },
-                        });
-                      }}
                     >
-                      <View className="flex-row items-baseline justify-between gap-3">
-                        <Text
-                          className="flex-1 text-base font-semibold text-text-primary"
-                          numberOfLines={1}
+                      <View className="flex-row items-start gap-2">
+                        <Pressable
+                          className="flex-1"
+                          onPress={() => openConversation(conversation.id)}
+                          accessibilityRole="button"
                         >
-                          {conversation.title}
-                        </Text>
-                        <Text className="text-xs text-text-secondary">
-                          {new Date(
-                            conversation.updatedAt,
-                          ).toLocaleDateString()}
-                        </Text>
+                          <View className="flex-row items-baseline justify-between gap-3">
+                            <Text
+                              className="flex-1 text-base font-semibold text-text-primary"
+                              numberOfLines={1}
+                            >
+                              {conversation.title}
+                            </Text>
+                            <ActionDropdown
+                              iconVariant="ghost"
+                              icon="dots-horizontal"
+                              iconProvider="MaterialCommunityIcons"
+                              options={dropdownOptions(conversation.id)}
+                            />
+                          </View>
+                          <Text
+                            className="mt-2 text-sm text-text-secondary"
+                            numberOfLines={2}
+                          >
+                            {preview}
+                          </Text>
+                        </Pressable>
                       </View>
-                      <Text
-                        className="mt-2 text-sm text-text-secondary"
-                        numberOfLines={2}
-                      >
-                        {preview}
-                      </Text>
                     </Card>
                   );
                 })}

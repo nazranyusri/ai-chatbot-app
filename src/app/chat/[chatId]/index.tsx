@@ -4,9 +4,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
-  Text,
   View,
 } from "react-native";
 import ChatWrapper from "../../../components/customs/ChatWrapper";
@@ -16,16 +14,22 @@ import { LOCAL_ASSISTANT_REPLY, MessageRole } from "../../../constants/message";
 import { useChatStore } from "../../../stores/chat";
 import BasicHeader from "../../../components/BasicHeader";
 import ExceptionCard from "../../../components/ExceptionCard";
+import Button from "../../../components/Button";
+import IconButton from "../../../components/IconButton";
+import ActionDropdown from "../../../components/ActionDropdown";
 
 export default function ChatScreen() {
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
+
   const [promptInput, setPromptInput] = useState("");
+
+  const hasHydrated = useChatStore((state) => state.hasHydrated);
+  const hydrationError = useChatStore((state) => state.hydrationError);
   const conversation = useChatStore((state) =>
     state.conversations.find((item) => item.id === chatId),
   );
-  const hasHydrated = useChatStore((state) => state.hasHydrated);
-  const hydrationError = useChatStore((state) => state.hydrationError);
   const addMessage = useChatStore((state) => state.addMessage);
+  const deleteConversation = useChatStore((state) => state.deleteConversation);
 
   const onSubmitPrompt = () => {
     const content = promptInput.trim();
@@ -35,6 +39,17 @@ export default function ChatScreen() {
     addMessage(conversation.id, MessageRole.ASSISTANT, LOCAL_ASSISTANT_REPLY);
     setPromptInput("");
   };
+
+  const dropdownOptions = (conversationId: string) => [
+    {
+      label: "Delete",
+      destructive: true,
+      onPress: () => {
+        deleteConversation(conversationId);
+        router.push("/history");
+      },
+    },
+  ];
 
   if (!hasHydrated) {
     return (
@@ -50,17 +65,18 @@ export default function ChatScreen() {
     return (
       <Layout>
         <View className="flex-1 items-center justify-center">
-          <Text className="mb-4 text-text-primary">
-            This conversation could not be found.
-          </Text>
-          <Pressable
-            className="rounded-full bg-accent-primary px-4 py-3"
-            onPress={() => router.replace("/history")}
-          >
-            <Text className="font-semibold text-text-primary">
-              Back to history
-            </Text>
-          </Pressable>
+          <ExceptionCard
+            title="Conversation not found"
+            message="The conversation you are looking for does not exist or has been deleted"
+          />
+          <View className="self-center mt-8">
+            <Button
+              title="Start new chat"
+              onPress={() => {
+                router.push("/");
+              }}
+            />
+          </View>
         </View>
       </Layout>
     );
@@ -68,7 +84,27 @@ export default function ChatScreen() {
 
   return (
     <Layout>
-      <BasicHeader defaultBackRoute="/history" title={conversation.title} />
+      <BasicHeader
+        defaultBackRoute="/history"
+        title={conversation.title}
+        rightElement={
+          <View className="flex-row items-center gap-2">
+            <IconButton
+              variant="secondary"
+              icon="create-outline"
+              onPress={() => {
+                router.push("/");
+              }}
+            />
+            <ActionDropdown
+              iconVariant="secondary"
+              icon="dots-horizontal"
+              iconProvider="MaterialCommunityIcons"
+              options={dropdownOptions(conversation.id)}
+            />
+          </View>
+        }
+      />
       <KeyboardAvoidingView
         className="relative flex-1 w-full items-center"
         behavior={Platform.OS === "ios" ? "padding" : "height"}

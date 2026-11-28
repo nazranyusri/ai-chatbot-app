@@ -18,6 +18,7 @@ interface ChatStore {
     role: MessageRole,
     content: string,
   ) => void;
+  deleteConversation: (conversationId: string) => void;
   setHasHydrated: () => void;
   setHydrationError: (message: string) => void;
 }
@@ -101,6 +102,13 @@ export const useChatStore = create<ChatStore>()(
           };
         });
       },
+
+      deleteConversation: (conversationId) =>
+        set((state) => ({
+          conversations: state.conversations.filter(
+            (conversation) => conversation.id !== conversationId,
+          ),
+        })),
 
       setHasHydrated: () => set({ hasHydrated: true }),
       setHydrationError: (message) => set({ hydrationError: message }),
