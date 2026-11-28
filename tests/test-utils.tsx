@@ -1,8 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, type RenderOptions } from '@testing-library/react-native';
-import type { PropsWithChildren, ReactElement } from 'react';
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, type RenderOptions } from "@testing-library/react-native";
+import type { PropsWithChildren, ReactElement } from "react";
 
-type TestRenderOptions = Omit<RenderOptions, 'wrapper'>;
+type TestRenderOptions = Omit<RenderOptions, "wrapper">;
 
 export async function renderWithProviders(
   ui: ReactElement,
@@ -17,9 +17,7 @@ export async function renderWithProviders(
 
   function Wrapper({ children }: PropsWithChildren) {
     return (
-      <QueryClientProvider client={queryClient}>
-        {children}
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
   }
 

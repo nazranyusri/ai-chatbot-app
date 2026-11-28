@@ -1,5 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
-import { queryDetails } from '../constants/query';
+import { QueryClient } from "@tanstack/react-query";
+import { queryDetails } from "../constants/query";
 
 export const queryClient = new QueryClient({
   defaultOptions: {

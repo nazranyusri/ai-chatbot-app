@@ -1,1 +1,1 @@
-jest.mock('../global.css', () => ({}));
+jest.mock("../global.css", () => ({}));
