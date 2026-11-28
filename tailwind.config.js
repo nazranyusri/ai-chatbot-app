@@ -9,8 +9,6 @@ module.exports = {
         // System Palette
         core: {
           bg: "#0B0E14", // Main app background (pure depth)
-          surface: "#161A22", // Component cards, text modules, and widgets
-          elevation: "#202632", // Hover states, dropdowns, and modal dialogs
           stroke: "#2A3241", // Grid lines, dividers, and borders
           input: "#0F141C", // Inset fields inside cards and elevated surfaces
         },

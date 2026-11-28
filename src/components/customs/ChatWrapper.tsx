@@ -1,12 +1,12 @@
 import { Text, View } from "react-native";
 import type { ComponentProps } from "react";
-import { MessageStructure } from "../../schemas/messages";
+import { Message } from "../../schemas/messages";
 import Card from "../Card";
 import { MessageRole } from "../../constants/message";
 import IconButton from "../IconButton";
 
 interface ChatWrapperProps {
-  contexts: MessageStructure;
+  contexts: Message[];
 }
 
 interface Actionable {
@@ -49,7 +49,7 @@ export default function ChatWrapper({ contexts }: ChatWrapperProps) {
 
     return (
       <View
-        key={`${context.role}-${index}`}
+        key={context.id}
         className={`${index < contexts.length - 1 ? "mb-8" : ""}`}
       >
         {renderMessage(context.content)}

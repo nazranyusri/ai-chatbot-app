@@ -1,6 +1,21 @@
 import { MessageRole } from "../constants/message";
 
-export type MessageStructure = {
+export type MessageStatus =
+  "pending" | "streaming" | "completed" | "stopped" | "failed";
+
+export interface Message {
+  id: string;
+  conversationId: string;
   role: MessageRole;
   content: string;
-}[];
+  status: MessageStatus;
+  createdAt: string;
+}
+
+export interface Chat {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: Message[];
+}
