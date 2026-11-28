@@ -5,9 +5,9 @@ import { ComponentProps } from "react";
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
 
 interface ButtonProps {
-  variant?: "primary" | "secondary" | "ghost";
+  variant: "primary" | "secondary" | "ghost";
   buttonClassName?: string;
-  icon?: IoniconName;
+  icon: IoniconName;
   iconSize?: number;
   onPress: () => void;
   disabled?: boolean;
@@ -28,20 +28,29 @@ export default function IconButton({
         ? "rounded-full"
         : "rounded-lg";
 
-    let baseStyles = `${roundedStyles} aspect-square p-2 flex-row items-center justify-center`;
+    let baseStyles = `${roundedStyles} aspect-square flex-row items-center justify-center`;
 
     switch (variant) {
       case "secondary":
-        baseStyles += " bg-accent-secondary pressed:bg-core-stroke";
+        baseStyles += " bg-accent-secondary pressed:bg-core-stroke p-2";
         break;
       case "ghost":
         baseStyles += " bg-transparent pressed:bg-core-stroke";
         break;
       default:
-        baseStyles += " bg-accent-primary pressed:bg-accent-primary-hover";
+        baseStyles += " bg-accent-primary pressed:bg-accent-primary-hover p-2";
     }
 
     return baseStyles;
+  };
+
+  const getIconColor = () => {
+    switch (variant) {
+      case "ghost":
+        return "#848E9C";
+      default:
+        return "#FFFFFF";
+    }
   };
 
   return (
@@ -51,7 +60,7 @@ export default function IconButton({
       disabled={disabled}
       accessibilityRole="button"
     >
-      <Ionicons name={icon} size={iconSize} color="#FFFFFF" />
+      <Ionicons name={icon} size={iconSize} color={getIconColor()} />
     </Pressable>
   );
 }
