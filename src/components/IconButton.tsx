@@ -6,7 +6,6 @@ type IoniconName = ComponentProps<typeof Ionicons>["name"];
 
 interface ButtonProps {
   variant?: "primary" | "secondary" | "ghost";
-  isFullWidth?: boolean;
   buttonClassName?: string;
   icon?: IoniconName;
   iconSize?: number;
@@ -15,9 +14,8 @@ interface ButtonProps {
   isLoading?: boolean; // to be implemented
 }
 
-export default function Button({
+export default function IconButton({
   variant,
-  isFullWidth = false,
   buttonClassName,
   icon,
   iconSize = 20,
@@ -30,7 +28,7 @@ export default function Button({
         ? "rounded-full"
         : "rounded-lg";
 
-    let baseStyles = `${isFullWidth ? "w-full" : "self-start"} ${roundedStyles} aspect-square p-2 flex-row items-center justify-center`;
+    let baseStyles = `${roundedStyles} aspect-square p-2 flex-row items-center justify-center`;
 
     switch (variant) {
       case "secondary":

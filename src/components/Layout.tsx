@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -7,7 +7,7 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps): React.ReactNode {
   return (
-    <View className="flex-1">
+    <View className="flex-1 relative">
       <LinearGradient
         colors={["#0B0E14", "#121722"]}
         start={{ x: 0, y: 0 }}
@@ -15,14 +15,7 @@ export default function Layout({ children }: LayoutProps): React.ReactNode {
         pointerEvents="none"
         style={StyleSheet.absoluteFill}
       />
-      <ScrollView
-        className="flex-1 w-full h-full min-h-screen px-4 py-6"
-        contentContainerClassName="flex-grow w-full"
-      >
-        {/* <View className="flex-1" style={{ paddingBottom: 100 }}> */}
-        {children}
-        {/* </View> */}
-      </ScrollView>
+      <View className="flex-1 px-4 py-6">{children}</View>
     </View>
   );
 }
