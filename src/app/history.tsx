@@ -6,6 +6,8 @@ import { useChatStore } from "../stores/chat";
 import BasicHeader from "../components/BasicHeader";
 import Card from "../components/Card";
 import { useMemo } from "react";
+import ExceptionCard from "../components/ExceptionCard";
+import Button from "../components/Button";
 
 export default function HistoryScreen() {
   const hasHydrated = useChatStore((state) => state.hasHydrated);
@@ -30,20 +32,30 @@ export default function HistoryScreen() {
 
   return (
     <Layout>
-      <BasicHeader defaultBackRoute="/" />
+      <BasicHeader defaultBackRoute="/" title="Chat history" />
       <View className="flex-1 w-full items-center">
         <View className="w-full max-w-3xl">
           {hydrationError && (
-            <Text className="mb-4 text-text-error">
-              Could not load saved chats: {hydrationError}
-            </Text>
+            <ExceptionCard
+              title="Failed to load conversations"
+              message="There was an error while loading your conversations. Please try again later"
+            />
           )}
 
           {orderedConversations.length === 0 ? (
-            <View className="flex-1 items-center justify-center">
-              <Text className="mb-4 text-text-secondary">
-                No saved conversations yet.
-              </Text>
+            <View>
+              <ExceptionCard
+                title="No saved conversations"
+                message="You haven't saved any conversations yet"
+              />
+              <View className="self-center mt-8">
+                <Button
+                  title="Start new chat"
+                  onPress={() => {
+                    router.push("/");
+                  }}
+                />
+              </View>
             </View>
           ) : (
             <ScrollView
@@ -70,18 +82,21 @@ export default function HistoryScreen() {
                         });
                       }}
                     >
-                      <View className="flex-row items-start justify-between gap-3">
-                        <Text className="flex-1 font-semibold text-text-primary">
+                      <View className="flex-row items-baseline justify-between gap-3">
+                        <Text
+                          className="flex-1 text-base font-semibold text-text-primary"
+                          numberOfLines={1}
+                        >
                           {conversation.title}
                         </Text>
-                        <Text className="text-sm text-text-secondary">
+                        <Text className="text-xs text-text-secondary">
                           {new Date(
                             conversation.updatedAt,
                           ).toLocaleDateString()}
                         </Text>
                       </View>
                       <Text
-                        className="mt-2 text-text-secondary"
+                        className="mt-2 text-sm text-text-secondary"
                         numberOfLines={2}
                       >
                         {preview}

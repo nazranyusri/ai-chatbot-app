@@ -23,12 +23,8 @@ export default function IconButton({
   disabled,
 }: ButtonProps) {
   const getButtonStyles = () => {
-    const roundedStyles =
-      variant === "primary" || variant === "secondary"
-        ? "rounded-full"
-        : "rounded-lg";
-
-    let baseStyles = `${roundedStyles} aspect-square flex-row items-center justify-center`;
+    let baseStyles =
+      "rounded-full aspect-square flex-row items-center justify-center";
 
     switch (variant) {
       case "secondary":

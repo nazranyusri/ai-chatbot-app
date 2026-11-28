@@ -30,7 +30,7 @@ export default function PromptTextInput({
 
   return (
     <View
-      className={`flex-1 ${isExpanded ? "" : "flex-row items-center gap-2"} rounded-3xl border border-core-stroke bg-core-input px-4 py-3 text-text-primary`}
+      className={`flex-1 ${isExpanded ? "" : "flex-row items-center gap-2"} rounded-2xl border border-core-stroke bg-core-input px-4 py-3 text-text-primary`}
     >
       <ScrollView
         className="flex-1"

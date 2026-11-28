@@ -12,7 +12,7 @@ export default function Card({ className, children, onPress }: CardProps) {
 
   return (
     <Container
-      className={`rounded-3xl bg-accent-primary p-4 shadow-lg shadow-black/30 elevation-4 ${className}`}
+      className={`rounded-2xl bg-accent-primary p-4 shadow-lg shadow-black/30 elevation-4 ${className}`}
       {...containerProps}
     >
       {children}

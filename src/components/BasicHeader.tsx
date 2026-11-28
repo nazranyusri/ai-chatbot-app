@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -32,9 +32,9 @@ export default function BasicHeader({
   return (
     <View className="flex-row items-center pb-3 mb-4">
       {requireBackButton && (
-        <TouchableOpacity onPress={handleBack}>
+        <Pressable onPress={handleBack}>
           <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
-        </TouchableOpacity>
+        </Pressable>
       )}
 
       {title ? (

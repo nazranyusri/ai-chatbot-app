@@ -15,6 +15,7 @@ import Layout from "../../../components/Layout";
 import { LOCAL_ASSISTANT_REPLY, MessageRole } from "../../../constants/message";
 import { useChatStore } from "../../../stores/chat";
 import BasicHeader from "../../../components/BasicHeader";
+import ExceptionCard from "../../../components/ExceptionCard";
 
 export default function ChatScreen() {
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
@@ -73,9 +74,10 @@ export default function ChatScreen() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         {hydrationError && (
-          <Text className="mb-3 w-full max-w-3xl text-text-error">
-            Could not load saved chats: {hydrationError}
-          </Text>
+          <ExceptionCard
+            title="Failed to load conversations"
+            message="There was an error while loading your conversations. Please try again later"
+          />
         )}
 
         <ScrollView

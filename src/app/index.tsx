@@ -1,11 +1,13 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import Layout from "../components/Layout";
 import PromptTextInput from "../components/customs/PromptTextInput";
 import { LOCAL_ASSISTANT_REPLY, MessageRole } from "../constants/message";
 import { useChatStore } from "../stores/chat";
 import BasicHeader from "../components/BasicHeader";
+import Button from "../components/Button";
+import ExceptionCard from "../components/ExceptionCard";
 
 export default function App() {
   // State declarations
@@ -48,12 +50,11 @@ export default function App() {
         requireBackButton={false}
         defaultBackRoute="/"
         rightElement={
-          <Pressable
-            className="rounded-full border border-core-stroke px-4 py-2 justify-end"
+          <Button
+            variant="outline"
+            title="History"
             onPress={() => router.push("/history")}
-          >
-            <Text className="text-text-primary">History</Text>
-          </Pressable>
+          />
         }
       />
       <View className="flex-1 w-full items-center justify-center">
@@ -62,9 +63,10 @@ export default function App() {
             What’s on the agenda today?
           </Text>
           {hydrationError && (
-            <Text className="mb-4 text-text-error">
-              Could not load saved chats: {hydrationError}
-            </Text>
+            <ExceptionCard
+              title="Failed to load conversations"
+              message="There was an error while loading your conversations. Please try again later"
+            />
           )}
           <PromptTextInput
             value={promptInput}
