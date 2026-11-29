@@ -27,16 +27,8 @@ When using mock mode, the API URL is not used by chat requests.
 
 ```bash
 npm install
-npm start
-```
 
-Then press `a` for Android, `i` for iOS, or `w` for web in the Expo CLI. The
-corresponding package scripts are also available:
-
-```bash
 npm run android
-npm run ios
-npm run web
 ```
 
 ## Mock mode and real mode

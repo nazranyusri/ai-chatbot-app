@@ -23,12 +23,10 @@ export default function PromptTextInput({
   isLoading = false,
 }: PromptTextInputProps) {
   const [inputHeight, setInputHeight] = useState<number>(SINGLE_LINE_HEIGHT);
-  const [isExpanded, setIsExpanded] = useState<boolean>(false);
 
   const handleChangeText = (text: string) => {
     if (!text) {
       setInputHeight(SINGLE_LINE_HEIGHT);
-      setIsExpanded(false);
     }
     onChangeText(text);
   };
@@ -39,13 +37,9 @@ export default function PromptTextInput({
   );
 
   return (
-    <View
-      className={`w-full rounded-3xl border border-core-stroke bg-core-input px-4 py-2.5 ${
-        isExpanded ? "flex-col" : "flex-row items-center gap-2"
-      }`}
-    >
+    <View className="flex-col w-full rounded-3xl border border-core-stroke bg-core-input px-4 py-2.5">
       <ScrollView
-        className={isExpanded ? "w-full" : "min-w-0 flex-1"}
+        className="w-full"
         style={{ maxHeight: MAX_INPUT_HEIGHT }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -58,14 +52,13 @@ export default function PromptTextInput({
           onContentSizeChange={(event) => {
             const contentHeight = event.nativeEvent.contentSize.height;
             setInputHeight(contentHeight);
-            setIsExpanded(contentHeight > SINGLE_LINE_HEIGHT + 6);
           }}
           style={{ height: clampedHeight }}
           editable={!isLoading}
         />
       </ScrollView>
 
-      <View className={isExpanded ? "mt-2 self-end" : "shrink-0"}>
+      <View className="mt-2 self-end">
         <IconButton
           variant="primary"
           icon={isLoading ? "stop-sharp" : "arrow-up-sharp"}
@@ -77,7 +70,6 @@ export default function PromptTextInput({
 
             onPress();
             setInputHeight(SINGLE_LINE_HEIGHT);
-            setIsExpanded(false);
           }}
           disabled={!isValidMessage(value) && !isLoading}
           accessibilityLabel={

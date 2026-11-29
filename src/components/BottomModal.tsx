@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useMemo } from "react";
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -10,19 +10,19 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 interface BottomSheetModalProps {
   bottomSheetRef: React.RefObject<BottomSheetModal | null>;
   onDismiss?: () => void;
-  // snapPoints?: (string | number)[];
+  snapPoints?: (string | number)[];
   children: React.ReactNode;
 }
 
-// const DEFAULT_SNAP_POINTS = ["45%", "80%"];
+const DEFAULT_SNAP_POINTS = ["85%"];
 
 export default function BottomModal({
   bottomSheetRef,
   onDismiss,
-  // snapPoints = DEFAULT_SNAP_POINTS,
+  snapPoints = DEFAULT_SNAP_POINTS,
   children,
 }: BottomSheetModalProps) {
-  // const memoizedSnapPoints = useMemo(() => snapPoints, [snapPoints]);
+  const memoizedSnapPoints = useMemo(() => snapPoints, [snapPoints]);
   const insets = useSafeAreaInsets();
 
   const renderBackdrop = useCallback(
@@ -41,19 +41,25 @@ export default function BottomModal({
     <BottomSheetModal
       ref={bottomSheetRef}
       index={0}
-      // snapPoints={memoizedSnapPoints}
+      snapPoints={memoizedSnapPoints}
       enableDynamicSizing={true}
       topInset={insets.top}
-      bottomInset={insets.bottom}
       backdropComponent={renderBackdrop}
-      keyboardBehavior="interactive"
+      keyboardBehavior="extend"
       keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize"
       backgroundStyle={{ backgroundColor: "#121722" }}
       handleIndicatorStyle={{ backgroundColor: "#848E9C" }}
       onDismiss={onDismiss}
     >
       <BottomSheetView
-        style={{ gap: 16, paddingHorizontal: 16, paddingVertical: 8 }}
+        style={{
+          flex: 1,
+          gap: 16,
+          paddingHorizontal: 16,
+          paddingTop: 8,
+          paddingBottom: insets.bottom + 12,
+        }}
       >
         {children}
       </BottomSheetView>

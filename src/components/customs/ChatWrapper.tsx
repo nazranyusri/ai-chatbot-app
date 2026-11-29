@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
-import { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { ActivityIndicator, Text, View } from "react-native";
+import { BottomSheetModal, BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { MessageRole } from "../../constants/message";
 import type { Chat, Message } from "../../schemas/messages";
 import { useChatStore } from "../../stores/chat";
@@ -8,7 +8,6 @@ import Card from "../Card";
 import IconButton from "../IconButton";
 import Button from "../Button";
 import BottomModal from "../BottomModal";
-import TextInput from "../TextInput";
 import { MAX_INPUT_HEIGHT } from "./PromptTextInput";
 
 interface ChatWrapperProps {
@@ -163,50 +162,52 @@ export default function ChatWrapper({
           setDraftContent("");
         }}
       >
-        <View className="flex-1 rounded-2xl border border-core-stroke bg-core-input px-4 py-3 text-text-primary">
-          <ScrollView
-            className="flex-1"
-            style={{ maxHeight: MAX_INPUT_HEIGHT }}
-            showsVerticalScrollIndicator={false}
-          >
-            <TextInput
-              placeholder={editingMessage?.content || ""}
-              value={draftContent}
-              onChangeText={setDraftContent}
-              multiline
-              style={{ height: MAX_INPUT_HEIGHT }}
+        <View className="flex-1 justify-between">
+          <View>
+            <View className="rounded-2xl border border-core-stroke bg-core-input px-4 py-3">
+              <BottomSheetTextInput
+                placeholder={editingMessage?.content || ""}
+                placeholderTextColor="#FFFFFF"
+                value={draftContent}
+                onChangeText={setDraftContent}
+                multiline
+                style={{
+                  maxHeight: MAX_INPUT_HEIGHT,
+                  minHeight: 80,
+                  color: "#FFFFFF",
+                  textAlignVertical: "top",
+                }}
+              />
+            </View>
+
+            <Text className="text-xs text-text-secondary text-justify mt-4">
+              Note: Your edited message will replace the original. All messages
+              after it will be removed, and a new assistant response will be
+              generated using your edited message and the conversation before
+              it. Do you want to continue?
+            </Text>
+          </View>
+
+          <View className="flex-row justify-end gap-3 pt-4">
+            <Button
+              variant="ghost"
+              title="Cancel"
+              onPress={() => bottomSheetRef.current?.dismiss()}
+              accessibilityLabel="Cancel edit"
+              accessibilityHint="Closes the editor without saving changes"
             />
-          </ScrollView>
-        </View>
-
-        <View className="mb-2">
-          <Text className="text-xs text-text-secondary text-justify">
-            Note: Your edited message will replace the original. All messages
-            after it will be removed, and a new assistant response will be
-            generated using your edited message and the conversation before it.
-            Do you want to continue?
-          </Text>
-        </View>
-
-        <View className="flex-row justify-end gap-3 pb-5">
-          <Button
-            variant="ghost"
-            title="Cancel"
-            onPress={() => bottomSheetRef.current?.dismiss()}
-            accessibilityLabel="Cancel edit"
-            accessibilityHint="Closes the editor without saving changes"
-          />
-          <Button
-            title="Continue"
-            onPress={saveEdit}
-            disabled={
-              isSending ||
-              !draftContent.trim() ||
-              draftContent.trim() === editingMessage?.content
-            }
-            accessibilityLabel="Continue with edit"
-            accessibilityHint="Saves the edited message and generates a new assistant response"
-          />
+            <Button
+              title="Continue"
+              onPress={saveEdit}
+              disabled={
+                isSending ||
+                !draftContent.trim() ||
+                draftContent.trim() === editingMessage?.content
+              }
+              accessibilityLabel="Continue with edit"
+              accessibilityHint="Saves the edited message and generates a new assistant response"
+            />
+          </View>
         </View>
       </BottomModal>
     </>
