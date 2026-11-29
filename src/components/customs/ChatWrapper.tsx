@@ -16,6 +16,7 @@ interface ChatWrapperProps {
   streamingReply: string;
   isSending: boolean;
   onResend: (conversationId: string) => void;
+  onRetry: (messageId: string) => void;
 }
 
 export default function ChatWrapper({
@@ -23,6 +24,7 @@ export default function ChatWrapper({
   streamingReply,
   isSending,
   onResend,
+  onRetry,
 }: ChatWrapperProps) {
   // Init
   const bottomSheetRef = useRef<BottomSheetModal>(null);
@@ -48,6 +50,11 @@ export default function ChatWrapper({
     onResend(contexts.id);
     bottomSheetRef.current?.dismiss();
   };
+
+  const latestMessage = contexts.messages[contexts.messages.length - 1];
+  const canRetryLatestMessage =
+    latestMessage?.role === MessageRole.ASSISTANT &&
+    latestMessage.status === "failed";
 
   const displayedMessages = streamingReply
     ? [
@@ -89,16 +96,23 @@ export default function ChatWrapper({
           Response stopped
         </Text>
       )}
-      <View className="flex-row gap-2 mt-2">
-        <IconButton
-          variant="ghost"
-          icon="sync"
-          iconSize={14}
-          onPress={() => {}}
-          accessibilityLabel="Regenerate response"
-          accessibilityHint="Requests a new assistant response"
-        />
-      </View>
+      {message.status === "failed" && (
+        <View className="mt-2">
+          <Text
+            className="mb-2 text-sm text-text-secondary"
+            accessibilityRole="alert"
+          >
+            Response failed. Please try again.
+          </Text>
+          {canRetryLatestMessage && message.id === latestMessage?.id && (
+            <Button
+              title="Retry"
+              onPress={() => onRetry(message.id)}
+              disabled={isSending}
+            />
+          )}
+        </View>
+      )}
     </View>
   );
 

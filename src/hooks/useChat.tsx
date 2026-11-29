@@ -8,6 +8,7 @@ interface useChatOptions {
   onToken?: (token: string) => void;
   onComplete?: () => void;
   onStopped?: () => void;
+  onError?: (error: Error) => void;
 }
 
 export function useChat(options: useChatOptions = {}) {
@@ -31,6 +32,8 @@ export function useChat(options: useChatOptions = {}) {
       }
 
       try {
+        let receivedDoneEvent = false;
+
         for await (const event of sendChatMessage(request, controller.signal)) {
           if (controller.signal.aborted) {
             notifyStopped();
@@ -44,12 +47,17 @@ export function useChat(options: useChatOptions = {}) {
 
             case "done":
               isSettledRef.current = true;
+              receivedDoneEvent = true;
               options.onComplete?.();
               return;
 
             case "error":
               throw new Error(event.message);
           }
+        }
+
+        if (!receivedDoneEvent && !controller.signal.aborted) {
+          throw new Error("The response stream ended unexpectedly.");
         }
       } catch (error) {
         if (
@@ -60,7 +68,11 @@ export function useChat(options: useChatOptions = {}) {
           return;
         }
 
-        throw error;
+        const streamError =
+          error instanceof Error ? error : new Error(String(error));
+        isSettledRef.current = true;
+        options.onError?.(streamError);
+        throw streamError;
       } finally {
         if (abortControllerRef.current === controller) {
           abortControllerRef.current = null;

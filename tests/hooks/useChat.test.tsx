@@ -53,12 +53,16 @@ describe("useChat", () => {
       { wrapper: Wrapper },
     );
 
-    act(() => result.current.sendMessage(request));
+    await act(async () => {
+      result.current.sendMessage(request);
+    });
     await waitFor(() => {
       expect(onToken).toHaveBeenCalledWith("Partial response");
     });
 
-    act(() => result.current.stopPrompt());
+    await act(async () => {
+      result.current.stopPrompt();
+    });
     expect(onStopped).toHaveBeenCalledTimes(1);
 
     await act(async () => {
@@ -71,5 +75,66 @@ describe("useChat", () => {
     expect(onToken).toHaveBeenCalledTimes(1);
     expect(onComplete).not.toHaveBeenCalled();
     expect(onStopped).toHaveBeenCalledTimes(1);
+    queryClient.clear();
+  });
+
+  it("reports a partial failure and accepts a clean subsequent attempt", async () => {
+    const streamError = new Error("Connection lost");
+    const onToken = jest.fn();
+    const onComplete = jest.fn();
+    const onError = jest.fn();
+    const request: AIRequest = { conversationID: "chat-1", messages: [] };
+    const queryClient = new QueryClient({
+      defaultOptions: { mutations: { retry: false } },
+    });
+    let attempt = 0;
+
+    mockedSendChatMessage.mockImplementation(() => {
+      attempt += 1;
+      return (async function* () {
+        if (attempt === 1) {
+          yield { type: "token", content: "Partial response" };
+          throw streamError;
+        }
+
+        yield { type: "token", content: "Fresh response" };
+        yield { type: "done" };
+      })();
+    });
+
+    function Wrapper({ children }: PropsWithChildren) {
+      return (
+        <QueryClientProvider client={queryClient}>
+          {children}
+        </QueryClientProvider>
+      );
+    }
+
+    const { result } = await renderHook(
+      () => useChat({ onToken, onComplete, onError }),
+      { wrapper: Wrapper },
+    );
+
+    await act(async () => {
+      result.current.sendMessage(request);
+    });
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith(streamError);
+      expect(result.current.isPending).toBe(false);
+    });
+
+    await act(async () => {
+      result.current.sendMessage(request);
+    });
+    await waitFor(() => {
+      expect(onComplete).toHaveBeenCalledTimes(1);
+      expect(result.current.isPending).toBe(false);
+    });
+
+    expect(onToken.mock.calls).toEqual([
+      ["Partial response"],
+      ["Fresh response"],
+    ]);
+    queryClient.clear();
   });
 });

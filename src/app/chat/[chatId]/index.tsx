@@ -19,6 +19,11 @@ import IconButton from "../../../components/IconButton";
 import ActionDropdown from "../../../components/ActionDropdown";
 import useConfirmationModal from "../../../hooks/useConfirmationModal";
 import { useChat } from "../../../hooks/useChat";
+import type { AIRequest } from "../../../schemas/messages";
+import {
+  createRetryRequest,
+  getConversationOrThrow,
+} from "../../../utils/chat";
 
 export default function ChatScreen() {
   // Init
@@ -58,22 +63,31 @@ export default function ChatScreen() {
       replyRef.current = "";
       setStreamingReply("");
     },
+    onError: () => {
+      addMessage(chatId, MessageRole.ASSISTANT, replyRef.current, "failed");
+      replyRef.current = "";
+      setStreamingReply("");
+    },
   });
 
   // Function declaration
-  const sendStoredConversation = useCallback(
-    (conversationId: string) => {
-      const latestConversation = useChatStore
-        .getState()
-        .conversations.find((item) => item.id === conversationId);
-
-      if (!latestConversation) {
-        throw new Error(`Conversation "${conversationId}" was not found.`);
-      }
-
+  const startRequest = useCallback(
+    (request: AIRequest) => {
       replyRef.current = "";
       setStreamingReply("");
-      sendMessage({
+      sendMessage(request);
+    },
+    [sendMessage],
+  );
+
+  const sendStoredConversation = useCallback(
+    (conversationId: string) => {
+      const latestConversation = getConversationOrThrow(
+        useChatStore.getState().conversations,
+        conversationId,
+      );
+
+      startRequest({
         conversationID: latestConversation.id,
         messages: latestConversation.messages.map(({ role, content }) => ({
           role,
@@ -81,7 +95,23 @@ export default function ChatScreen() {
         })),
       });
     },
-    [sendMessage],
+    [startRequest],
+  );
+
+  const retryFailedMessage = useCallback(
+    (messageId: string) => {
+      const latestConversation = getConversationOrThrow(
+        useChatStore.getState().conversations,
+        chatId,
+      );
+
+      const { conversationID, messages } = createRetryRequest(
+        latestConversation,
+        messageId,
+      );
+      startRequest({ conversationID, messages });
+    },
+    [chatId, startRequest],
   );
 
   const onSubmitPrompt = () => {
@@ -218,6 +248,7 @@ export default function ChatScreen() {
               streamingReply={streamingReply}
               isSending={isPending}
               onResend={sendStoredConversation}
+              onRetry={retryFailedMessage}
             />
           </View>
         </ScrollView>

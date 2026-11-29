@@ -113,4 +113,21 @@ describe("chat store", () => {
       status: "stopped",
     });
   });
+
+  it("stores an empty failed assistant message so it can be retried", () => {
+    const conversationId = useChatStore.getState().createConversation();
+
+    useChatStore
+      .getState()
+      .addMessage(conversationId, MessageRole.ASSISTANT, "", "failed");
+
+    const conversation = useChatStore
+      .getState()
+      .conversations.find((item) => item.id === conversationId);
+
+    expect(conversation?.messages[0]).toMatchObject({
+      content: "",
+      status: "failed",
+    });
+  });
 });

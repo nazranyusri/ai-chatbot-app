@@ -1,12 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { MessageRole } from "../constants/message";
-import type { Chat, Message, MessageStatus } from "../schemas/messages";
-
-const STORAGE_KEY = "chat-conversations";
-const NEW_CHAT_TITLE = "New chat";
-const MAX_TITLE_LENGTH = 48;
+import { MessageRole, STORAGE_KEY } from "../constants/message";
+import type { Chat, MessageStatus } from "../schemas/messages";
+import {
+  appendMessageToConversation,
+  createConversation,
+  editMessageInConversation,
+  getConversationOrThrow,
+} from "../utils/chat";
 
 interface ChatStore {
   conversations: Chat[];
@@ -29,17 +31,6 @@ interface ChatStore {
   setHydrationError: (message: string) => void;
 }
 
-function createId() {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-function createTitle(content: string) {
-  const title = content.replace(/\s+/g, " ").trim();
-  return title.length > MAX_TITLE_LENGTH
-    ? `${title.slice(0, MAX_TITLE_LENGTH - 1).trimEnd()}…`
-    : title;
-}
-
 export const useChatStore = create<ChatStore>()(
   persist(
     (set) => ({
@@ -48,14 +39,7 @@ export const useChatStore = create<ChatStore>()(
       hydrationError: null,
 
       createConversation: () => {
-        const now = new Date().toISOString();
-        const conversation: Chat = {
-          id: createId(),
-          title: NEW_CHAT_TITLE,
-          createdAt: now,
-          updatedAt: now,
-          messages: [],
-        };
+        const conversation = createConversation();
 
         set((state) => ({
           conversations: [conversation, ...state.conversations],
@@ -73,38 +57,20 @@ export const useChatStore = create<ChatStore>()(
 
       addMessage: (conversationId, role, content, status = "completed") => {
         const normalizedContent = content.trim();
-        if (!normalizedContent) return;
+        if (!normalizedContent && status !== "failed") return;
 
         set((state) => {
-          const conversation = state.conversations.find(
-            (item) => item.id === conversationId,
-          );
-          if (!conversation) {
-            throw new Error(`Conversation "${conversationId}" was not found.`);
-          }
-
-          const now = new Date().toISOString();
-          const message: Message = {
-            id: createId(),
+          const conversation = getConversationOrThrow(
+            state.conversations,
             conversationId,
+          );
+
+          const updatedConversation = appendMessageToConversation(
+            conversation,
             role,
-            content: normalizedContent,
+            normalizedContent,
             status,
-            createdAt: now,
-          };
-          const isFirstUserMessage =
-            role === MessageRole.USER &&
-            !conversation.messages.some(
-              (existingMessage) => existingMessage.role === MessageRole.USER,
-            );
-          const updatedConversation: Chat = {
-            ...conversation,
-            title: isFirstUserMessage
-              ? createTitle(normalizedContent)
-              : conversation.title,
-            updatedAt: now,
-            messages: [...conversation.messages, message],
-          };
+          );
 
           return {
             conversations: state.conversations
@@ -121,31 +87,16 @@ export const useChatStore = create<ChatStore>()(
         if (!normalizedContent) return;
 
         set((state) => {
-          const conversation = state.conversations.find(
-            (item) => item.id === conversationId,
+          const conversation = getConversationOrThrow(
+            state.conversations,
+            conversationId,
           );
-          if (!conversation) {
-            throw new Error(`Conversation "${conversationId}" was not found.`);
-          }
 
-          const messageIndex = conversation.messages.findIndex(
-            (message) => message.id === messageId,
+          const updatedConversation = editMessageInConversation(
+            conversation,
+            messageId,
+            normalizedContent,
           );
-          if (messageIndex === -1) {
-            throw new Error(`Message "${messageId}" was not found.`);
-          }
-
-          const updatedMessage: Message = {
-            ...conversation.messages[messageIndex],
-            content: normalizedContent,
-          };
-          const updatedConversation: Chat = {
-            ...conversation,
-            messages: [
-              ...conversation.messages.slice(0, messageIndex),
-              updatedMessage,
-            ],
-          };
 
           return {
             conversations: state.conversations.map((item) =>
