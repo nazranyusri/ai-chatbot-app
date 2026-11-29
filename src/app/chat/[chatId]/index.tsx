@@ -192,6 +192,8 @@ export default function ChatScreen() {
               onPress={() => {
                 router.push("/");
               }}
+              accessibilityLabel="Start a new chat"
+              accessibilityHint="Navigates to the home screen to start a new chat"
             />
           </View>
         </View>

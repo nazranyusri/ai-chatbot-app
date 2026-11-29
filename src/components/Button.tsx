@@ -15,6 +15,8 @@ interface ButtonProps {
   onPress: () => void;
   disabled?: boolean;
   isLoading?: boolean;
+  accessibilityLabel: string;
+  accessibilityHint: string;
 }
 
 export default function Button({
@@ -27,6 +29,8 @@ export default function Button({
   iconColor,
   onPress,
   disabled,
+  accessibilityLabel,
+  accessibilityHint,
 }: ButtonProps) {
   const getButtonStyles = () => {
     let baseStyles = `${isFullWidth ? "w-full" : "self-start"} rounded-2xl py-2 px-4 flex-row items-center justify-center gap-2`;
@@ -96,6 +100,8 @@ export default function Button({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole={variant === "link" ? "link" : "button"}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
     >
       {icon && (
         <Ionicons name={icon} size={iconSize} color={getDefaultIconColor()} />

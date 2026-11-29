@@ -56,8 +56,15 @@ export default function ConfirmationModal({
             variant="ghost"
             title={onCancelLabel}
             onPress={handleCancel}
+            accessibilityLabel={onCancelLabel}
+            accessibilityHint="Cancels the action and closes the modal"
           />
-          <Button title={onSubmitLabel} onPress={handleSubmit} />
+          <Button
+            title={onSubmitLabel}
+            onPress={handleSubmit}
+            accessibilityLabel={onSubmitLabel}
+            accessibilityHint="Confirms the action and closes the modal"
+          />
         </View>
       </View>
     </BottomModal>

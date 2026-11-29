@@ -1,5 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -19,7 +20,14 @@ export default function Layout({
         pointerEvents="none"
         style={StyleSheet.absoluteFill}
       />
-      <View className={`flex-1 px-4 py-6 ${className || ""}`}>{children}</View>
+      <SafeAreaView
+        className="flex-1"
+        edges={["top", "right", "bottom", "left"]}
+      >
+        <View className={`flex-1 px-4 py-6 ${className || ""}`}>
+          {children}
+        </View>
+      </SafeAreaView>
     </View>
   );
 }

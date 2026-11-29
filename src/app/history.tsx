@@ -92,6 +92,8 @@ export default function HistoryScreen() {
                   onPress={() => {
                     router.push("/");
                   }}
+                  accessibilityLabel="Start a new chat"
+                  accessibilityHint="Navigates to the home screen to start a new chat"
                 />
               </View>
             </View>

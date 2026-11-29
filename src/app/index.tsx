@@ -1,6 +1,12 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Text,
+  View,
+} from "react-native";
 import Layout from "../components/Layout";
 import PromptTextInput from "../components/customs/PromptTextInput";
 import { MessageRole } from "../constants/message";
@@ -45,35 +51,42 @@ export default function App() {
 
   return (
     <Layout>
-      <BasicHeader
-        requireBackButton={false}
-        defaultBackRoute="/"
-        rightElement={
-          <Button
-            variant="outline"
-            title="History"
-            onPress={() => router.push("/history")}
-          />
-        }
-      />
-      <View className="flex-1 w-full items-center justify-center">
-        <View className="w-full max-w-3xl">
-          <Text className="mb-10 text-center text-xl font-bold text-text-primary">
-            What’s on the agenda today?
-          </Text>
-          {hydrationError && (
-            <ExceptionCard
-              title="Failed to load conversations"
-              message="There was an error while loading your conversations. Please try again later"
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <BasicHeader
+          requireBackButton={false}
+          defaultBackRoute="/"
+          rightElement={
+            <Button
+              variant="outline"
+              title="History"
+              onPress={() => router.push("/history")}
+              accessibilityLabel="View chat history"
+              accessibilityHint="Navigates to the history screen to view past conversations"
             />
-          )}
-          <PromptTextInput
-            value={promptInput}
-            onChangeText={setPromptInput}
-            onPress={onSubmitPrompt}
-          />
+          }
+        />
+        <View className="flex-1 w-full items-center justify-center">
+          <View className="w-full max-w-3xl">
+            <Text className="mb-10 text-center text-xl font-bold text-text-primary">
+              What’s on the agenda today?
+            </Text>
+            {hydrationError && (
+              <ExceptionCard
+                title="Failed to load conversations"
+                message="There was an error while loading your conversations. Please try again later"
+              />
+            )}
+            <PromptTextInput
+              value={promptInput}
+              onChangeText={setPromptInput}
+              onPress={onSubmitPrompt}
+            />
+          </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Layout>
   );
 }

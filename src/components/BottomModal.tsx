@@ -5,6 +5,7 @@ import {
   BottomSheetBackdrop,
   BottomSheetBackdropProps,
 } from "@gorhom/bottom-sheet";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface BottomSheetModalProps {
   bottomSheetRef: React.RefObject<BottomSheetModal | null>;
@@ -22,6 +23,7 @@ export default function BottomModal({
   children,
 }: BottomSheetModalProps) {
   // const memoizedSnapPoints = useMemo(() => snapPoints, [snapPoints]);
+  const insets = useSafeAreaInsets();
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -41,6 +43,8 @@ export default function BottomModal({
       index={0}
       // snapPoints={memoizedSnapPoints}
       enableDynamicSizing={true}
+      topInset={insets.top}
+      bottomInset={insets.bottom}
       backdropComponent={renderBackdrop}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"

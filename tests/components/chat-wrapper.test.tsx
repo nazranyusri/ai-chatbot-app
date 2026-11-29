@@ -25,7 +25,7 @@ describe("ChatWrapper", () => {
       })),
     };
     const onRetry = jest.fn();
-    const { getAllByText, getByText } = await render(
+    const { getAllByText, getByLabelText } = await render(
       <ChatWrapper
         contexts={contexts}
         streamingReply=""
@@ -38,7 +38,11 @@ describe("ChatWrapper", () => {
     expect(getAllByText("Response failed. Please try again.")).toHaveLength(2);
     expect(getAllByText("Retry")).toHaveLength(1);
 
-    await fireEvent.press(getByText("Retry"));
+    const retryButton = getByLabelText("Retry message");
+    expect(retryButton.props.accessibilityHint).toBe(
+      "Attempts to resend the failed message",
+    );
+    await fireEvent.press(retryButton);
 
     expect(onRetry).toHaveBeenCalledWith("failed-2");
   });
@@ -80,5 +84,26 @@ describe("ChatWrapper", () => {
 
     expect(getAllByText("Response failed. Please try again.")).toHaveLength(1);
     expect(queryByText("Retry")).toBeNull();
+  });
+
+  it("shows a thinking placeholder before the first response token", async () => {
+    const contexts: Chat = {
+      id: "chat-1",
+      title: "Question",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      messages: [],
+    };
+    const { getByText } = await render(
+      <ChatWrapper
+        contexts={contexts}
+        isSending={true}
+        streamingReply=""
+        onResend={jest.fn()}
+        onRetry={jest.fn()}
+      />,
+    );
+
+    expect(getByText("Thinking…")).toBeTruthy();
   });
 });

@@ -64,8 +64,15 @@ function ConfirmationModalHarness({
             onSubmit,
           })
         }
+        accessibilityLabel="Open confirmation modal"
+        accessibilityHint="Displays a confirmation dialog before deleting a conversation"
       />
-      <Button title="Close modal" onPress={closeModal} />
+      <Button
+        title="Close modal"
+        onPress={closeModal}
+        accessibilityLabel="Close confirmation modal"
+        accessibilityHint="Closes the confirmation dialog"
+      />
     </View>
   );
 }
@@ -76,45 +83,45 @@ describe("useConfirmationModal", () => {
     mockBottomSheet.dismiss.mockClear();
   });
 
-  it("opens the confirmation modal and calls onCancel", () => {
+  it("opens the confirmation modal and calls onCancel", async () => {
     const onCancel = jest.fn();
     const onSubmit = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       <ConfirmationModalProvider>
         <ConfirmationModalHarness onCancel={onCancel} onSubmit={onSubmit} />
       </ConfirmationModalProvider>,
     );
 
-    fireEvent.press(getByText("Open modal"));
+    await fireEvent.press(getByText("Open modal"));
 
     expect(getByText("Delete conversation?")).toBeTruthy();
     expect(getByText("This action cannot be undone.")).toBeTruthy();
     expect(mockBottomSheet.present).toHaveBeenCalledTimes(1);
 
-    fireEvent.press(getByText("Cancel"));
+    await fireEvent.press(getByText("Cancel"));
 
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onSubmit).not.toHaveBeenCalled();
     expect(mockBottomSheet.dismiss).toHaveBeenCalledTimes(1);
   });
 
-  it("calls onSubmit and closes through closeModal", () => {
+  it("calls onSubmit and closes through closeModal", async () => {
     const onCancel = jest.fn();
     const onSubmit = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       <ConfirmationModalProvider>
         <ConfirmationModalHarness onCancel={onCancel} onSubmit={onSubmit} />
       </ConfirmationModalProvider>,
     );
 
-    fireEvent.press(getByText("Open modal"));
-    fireEvent.press(getByText("Confirm"));
+    await fireEvent.press(getByText("Open modal"));
+    await fireEvent.press(getByText("Confirm"));
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onCancel).not.toHaveBeenCalled();
     expect(mockBottomSheet.dismiss).toHaveBeenCalledTimes(1);
 
-    fireEvent.press(getByText("Close modal"));
+    await fireEvent.press(getByText("Close modal"));
     expect(mockBottomSheet.dismiss).toHaveBeenCalledTimes(2);
   });
 });

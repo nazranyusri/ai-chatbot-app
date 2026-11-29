@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { MessageRole } from "../../constants/message";
 import type { Chat, Message } from "../../schemas/messages";
@@ -98,10 +98,7 @@ export default function ChatWrapper({
       )}
       {message.status === "failed" && (
         <View className="mt-2">
-          <Text
-            className="mb-2 text-sm text-text-secondary"
-            accessibilityRole="alert"
-          >
+          <Text className="mb-2 text-sm text-text-secondary">
             Response failed. Please try again.
           </Text>
           {canRetryLatestMessage && message.id === latestMessage?.id && (
@@ -109,6 +106,8 @@ export default function ChatWrapper({
               title="Retry"
               onPress={() => onRetry(message.id)}
               disabled={isSending}
+              accessibilityLabel="Retry message"
+              accessibilityHint="Attempts to resend the failed message"
             />
           )}
         </View>
@@ -133,6 +132,13 @@ export default function ChatWrapper({
           </View>
         );
       })}
+
+      {isSending && !streamingReply && (
+        <View className="max-w-[75%] flex-row items-center gap-2 py-2">
+          <ActivityIndicator size="small" color="#EAECEF" />
+          <Text className="text-text-secondary">Thinking…</Text>
+        </View>
+      )}
 
       <BottomModal
         bottomSheetRef={bottomSheetRef}
@@ -171,6 +177,8 @@ export default function ChatWrapper({
             variant="ghost"
             title="Cancel"
             onPress={() => bottomSheetRef.current?.dismiss()}
+            accessibilityLabel="Cancel edit"
+            accessibilityHint="Closes the editor without saving changes"
           />
           <Button
             title="Continue"
@@ -180,6 +188,8 @@ export default function ChatWrapper({
               !draftContent.trim() ||
               draftContent.trim() === editingMessage?.content
             }
+            accessibilityLabel="Continue with edit"
+            accessibilityHint="Saves the edited message and generates a new assistant response"
           />
         </View>
       </BottomModal>
