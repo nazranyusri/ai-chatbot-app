@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { LOCAL_ASSISTANT_REPLY, MessageRole } from "../../constants/message";
-import type { Message } from "../../schemas/messages";
+import { MessageRole } from "../../constants/message";
+import type { Chat, Message } from "../../schemas/messages";
 import { useChatStore } from "../../stores/chat";
 import Card from "../Card";
 import IconButton from "../IconButton";
@@ -12,18 +12,29 @@ import TextInput from "../TextInput";
 import { MAX_INPUT_HEIGHT } from "./PromptTextInput";
 
 interface ChatWrapperProps {
-  contexts: Message[];
+  contexts: Chat;
+  streamingReply: string;
+  isSending: boolean;
+  onResend: (conversationId: string) => void;
 }
 
-export default function ChatWrapper({ contexts }: ChatWrapperProps) {
+export default function ChatWrapper({
+  contexts,
+  streamingReply,
+  isSending,
+  onResend,
+}: ChatWrapperProps) {
+  // Init
   const bottomSheetRef = useRef<BottomSheetModal>(null);
 
+  // State declaration
   const [editingMessage, setEditingMessage] = useState<Message | null>(null);
   const [draftContent, setDraftContent] = useState<string>("");
 
-  const addMessage = useChatStore((state) => state.addMessage);
+  // Store declaration
   const editMessage = useChatStore((state) => state.editMessage);
 
+  // Function declaration
   const openEditor = (message: Message) => {
     setEditingMessage(message);
     setDraftContent(message.content);
@@ -31,16 +42,26 @@ export default function ChatWrapper({ contexts }: ChatWrapperProps) {
   };
 
   const saveEdit = () => {
-    if (!editingMessage || !draftContent.trim()) return;
+    if (!editingMessage || !draftContent.trim() || isSending) return;
 
     editMessage(editingMessage.conversationId, editingMessage.id, draftContent);
+    onResend(contexts.id);
     bottomSheetRef.current?.dismiss();
-    addMessage(
-      editingMessage.conversationId,
-      MessageRole.ASSISTANT,
-      LOCAL_ASSISTANT_REPLY,
-    );
   };
+
+  const displayedMessages = streamingReply
+    ? [
+        ...contexts.messages,
+        {
+          id: `${contexts.id}-streaming-assistant`,
+          conversationId: contexts.id,
+          role: MessageRole.ASSISTANT,
+          content: streamingReply,
+          status: "streaming" as const,
+          createdAt: contexts.updatedAt,
+        },
+      ]
+    : contexts.messages;
 
   const renderUserMessage = (message: Message) => (
     <View className="max-w-[75%] self-end">
@@ -74,7 +95,7 @@ export default function ChatWrapper({ contexts }: ChatWrapperProps) {
 
   return (
     <>
-      {contexts.map((context, index) => {
+      {displayedMessages.map((context, index) => {
         const isUserMessage = context.role === MessageRole.USER;
         const renderMessage = isUserMessage
           ? renderUserMessage
@@ -83,7 +104,7 @@ export default function ChatWrapper({ contexts }: ChatWrapperProps) {
         return (
           <View
             key={context.id}
-            className={`${index < contexts.length - 1 ? "mb-8" : ""}`}
+            className={`${index < displayedMessages.length - 1 ? "mb-8" : ""}`}
           >
             {renderMessage(context)}
           </View>
@@ -132,6 +153,7 @@ export default function ChatWrapper({ contexts }: ChatWrapperProps) {
             title="Continue"
             onPress={saveEdit}
             disabled={
+              isSending ||
               !draftContent.trim() ||
               draftContent.trim() === editingMessage?.content
             }

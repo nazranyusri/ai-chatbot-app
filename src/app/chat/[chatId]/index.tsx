@@ -169,20 +169,6 @@ export default function ChatScreen() {
     );
   }
 
-  const displayedMessages = streamingReply
-    ? [
-        ...conversation.messages,
-        {
-          id: `${conversation.id}-streaming-assistant`,
-          conversationId: conversation.id,
-          role: MessageRole.ASSISTANT,
-          content: streamingReply,
-          status: "streaming" as const,
-          createdAt: conversation.updatedAt,
-        },
-      ]
-    : conversation.messages;
-
   return (
     <Layout>
       <BasicHeader
@@ -223,7 +209,12 @@ export default function ChatScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View className="w-full max-w-3xl">
-            <ChatWrapper contexts={displayedMessages} />
+            <ChatWrapper
+              contexts={conversation}
+              streamingReply={streamingReply}
+              isSending={isPending}
+              onResend={sendStoredConversation}
+            />
           </View>
         </ScrollView>
 
