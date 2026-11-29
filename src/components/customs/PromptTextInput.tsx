@@ -13,7 +13,7 @@ interface PromptTextInputProps {
 }
 
 export const MAX_INPUT_HEIGHT = 120;
-const SINGLE_LINE_HEIGHT = 20;
+const SINGLE_LINE_HEIGHT = 24;
 
 export default function PromptTextInput({
   value,
@@ -53,7 +53,7 @@ export default function PromptTextInput({
             const contentHeight = event.nativeEvent.contentSize.height;
             setInputHeight(contentHeight);
           }}
-          style={{ height: clampedHeight }}
+          style={{ minHeight: SINGLE_LINE_HEIGHT, height: clampedHeight }}
           editable={!isLoading}
         />
       </ScrollView>

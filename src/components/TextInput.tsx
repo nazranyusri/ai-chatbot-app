@@ -1,4 +1,4 @@
-import { TextInput as RNTextInput } from "react-native";
+import { StyleProp, TextInput as RNTextInput, TextStyle } from "react-native";
 
 interface TextInputProps {
   placeholder?: string;
@@ -6,7 +6,7 @@ interface TextInputProps {
   onChangeText?: (text: string) => void;
   multiline?: boolean;
   onContentSizeChange?: (event: any) => void;
-  style?: object;
+  style?: StyleProp<TextStyle>;
   editable?: boolean;
 }
 
@@ -16,7 +16,7 @@ export default function TextInput({
   onChangeText,
   multiline = false,
   onContentSizeChange,
-  style = {},
+  style,
   editable = true,
 }: TextInputProps) {
   return (
@@ -28,7 +28,13 @@ export default function TextInput({
       onChangeText={onChangeText}
       multiline={multiline}
       onContentSizeChange={onContentSizeChange}
-      style={style}
+      style={[
+        {
+          paddingVertical: 0,
+          textAlignVertical: multiline ? "top" : "center",
+        },
+        style,
+      ]}
       editable={editable}
     />
   );

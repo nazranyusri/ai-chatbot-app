@@ -12,7 +12,7 @@ export default function Layout({
 }: LayoutProps): React.ReactNode {
   return (
     <View className="relative flex-1 bg-core-bg">
-      <SafeAreaView className="flex-1" edges={["top", "right", "left"]}>
+      <SafeAreaView className="flex-1" edges={["top", "bottom", "right", "left"]}>
         <View className={`flex-1 px-4 pt-6 ${className || ""}`}>
           {children}
         </View>

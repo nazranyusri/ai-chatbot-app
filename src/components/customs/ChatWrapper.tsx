@@ -45,6 +45,8 @@ export default function ChatWrapper({
   };
 
   const saveEdit = () => {
+    bottomSheetRef.current?.dismiss();
+
     if (!editingMessage || !draftContent.trim() || isSending) return;
 
     try {
@@ -63,7 +65,6 @@ export default function ChatWrapper({
     }
 
     onResend(contexts.id);
-    bottomSheetRef.current?.dismiss();
   };
 
   const latestMessage = contexts.messages[contexts.messages.length - 1];
