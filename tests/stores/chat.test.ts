@@ -91,4 +91,26 @@ describe("chat store", () => {
         .conversations.map((conversation) => conversation.id),
     ).toEqual([secondConversationId]);
   });
+
+  it("preserves a stopped assistant response status", () => {
+    const conversationId = useChatStore.getState().createConversation();
+
+    useChatStore
+      .getState()
+      .addMessage(
+        conversationId,
+        MessageRole.ASSISTANT,
+        "Partial response",
+        "stopped",
+      );
+
+    const conversation = useChatStore
+      .getState()
+      .conversations.find((item) => item.id === conversationId);
+
+    expect(conversation?.messages[0]).toMatchObject({
+      content: "Partial response",
+      status: "stopped",
+    });
+  });
 });

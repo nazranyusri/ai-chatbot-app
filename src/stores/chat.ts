@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { MessageRole } from "../constants/message";
-import type { Chat, Message } from "../schemas/messages";
+import type { Chat, Message, MessageStatus } from "../schemas/messages";
 
 const STORAGE_KEY = "chat-conversations";
 const NEW_CHAT_TITLE = "New chat";
@@ -18,6 +18,7 @@ interface ChatStore {
     conversationId: string,
     role: MessageRole,
     content: string,
+    status?: MessageStatus,
   ) => void;
   editMessage: (
     conversationId: string,
@@ -70,7 +71,7 @@ export const useChatStore = create<ChatStore>()(
           ),
         })),
 
-      addMessage: (conversationId, role, content) => {
+      addMessage: (conversationId, role, content, status = "completed") => {
         const normalizedContent = content.trim();
         if (!normalizedContent) return;
 
@@ -88,7 +89,7 @@ export const useChatStore = create<ChatStore>()(
             conversationId,
             role,
             content: normalizedContent,
-            status: "completed",
+            status,
             createdAt: now,
           };
           const isFirstUserMessage =

@@ -8,6 +8,8 @@ interface PromptTextInputProps {
   value: string;
   onChangeText: (text: string) => void;
   onPress: () => void;
+  onStop?: () => void;
+  isLoading?: boolean;
 }
 
 export const MAX_INPUT_HEIGHT = 123;
@@ -17,6 +19,8 @@ export default function PromptTextInput({
   value,
   onChangeText,
   onPress,
+  onStop,
+  isLoading = false,
 }: PromptTextInputProps) {
   const [inputHeight, setInputHeight] = useState<number>(SINGLE_LINE_HEIGHT);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
@@ -48,19 +52,31 @@ export default function PromptTextInput({
             setInputHeight(Math.max(SINGLE_LINE_HEIGHT, contentHeight));
           }}
           style={{ height: inputHeight }}
+          editable={!isLoading}
         />
       </ScrollView>
       <View className={`${isExpanded ? "self-end mt-4" : ""}`}>
         <IconButton
           variant="primary"
-          icon="arrow-up-sharp"
+          icon={isLoading ? "stop-sharp" : "arrow-up-sharp"}
           onPress={() => {
+            if (isLoading) {
+              onStop?.();
+              return;
+            }
+
             onPress();
             setInputHeight(SINGLE_LINE_HEIGHT);
           }}
-          disabled={!isValidMessage(value)}
-          accessibilityLabel="Send message"
-          accessibilityHint="Sends your message to the assistant"
+          disabled={!isValidMessage(value) && !isLoading}
+          accessibilityLabel={
+            isLoading ? "Stop response generation" : "Send message"
+          }
+          accessibilityHint={
+            isLoading
+              ? "Stops generation and keeps the response received so far"
+              : "Sends your message to the assistant"
+          }
         />
       </View>
     </View>

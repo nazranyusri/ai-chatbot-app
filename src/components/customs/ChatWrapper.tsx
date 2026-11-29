@@ -84,6 +84,11 @@ export default function ChatWrapper({
   const renderAssistantMessage = (message: Message) => (
     <View className="max-w-[75%]">
       <Text className="text-text-primary">{message.content}</Text>
+      {message.status === "stopped" && (
+        <Text className="mt-2 text-sm text-text-secondary">
+          Response stopped
+        </Text>
+      )}
       <View className="flex-row gap-2 mt-2">
         <IconButton
           variant="ghost"

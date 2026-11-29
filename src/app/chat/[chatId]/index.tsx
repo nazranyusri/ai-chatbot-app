@@ -43,7 +43,7 @@ export default function ChatScreen() {
   const deleteConversation = useChatStore((state) => state.deleteConversation);
 
   // Hook declaration
-  const { sendMessage, isPending } = useChat({
+  const { sendMessage, isPending, stopPrompt } = useChat({
     onToken: (token) => {
       replyRef.current += token;
       setStreamingReply((current) => current + token);
@@ -54,7 +54,7 @@ export default function ChatScreen() {
       setStreamingReply("");
     },
     onStopped: () => {
-      addMessage(chatId, MessageRole.ASSISTANT, replyRef.current);
+      addMessage(chatId, MessageRole.ASSISTANT, replyRef.current, "stopped");
       replyRef.current = "";
       setStreamingReply("");
     },
@@ -231,6 +231,8 @@ export default function ChatScreen() {
               value={promptInput}
               onChangeText={setPromptInput}
               onPress={onSubmitPrompt}
+              onStop={stopPrompt}
+              isLoading={isPending}
             />
           </View>
         </View>

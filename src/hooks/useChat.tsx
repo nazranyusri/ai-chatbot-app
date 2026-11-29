@@ -12,30 +12,51 @@ interface useChatOptions {
 
 export function useChat(options: useChatOptions = {}) {
   const abortControllerRef = useRef<AbortController | null>(null);
+  const isSettledRef = useRef(true);
+
+  const notifyStopped = () => {
+    if (isSettledRef.current) return;
+
+    isSettledRef.current = true;
+    options.onStopped?.();
+  };
 
   const mutation = useMutationTemplate<void, Error, AIRequest>({
     mutationFn: async (request) => {
-      const controller = new AbortController();
-      abortControllerRef.current = controller;
+      const controller = abortControllerRef.current;
+      if (!controller) {
+        throw new Error(
+          "Cannot send a chat message without an active request.",
+        );
+      }
 
       try {
         for await (const event of sendChatMessage(request, controller.signal)) {
+          if (controller.signal.aborted) {
+            notifyStopped();
+            return;
+          }
+
           switch (event.type) {
             case "token":
               options.onToken?.(event.content);
               break;
 
             case "done":
+              isSettledRef.current = true;
               options.onComplete?.();
-              break;
+              return;
 
             case "error":
               throw new Error(event.message);
           }
         }
       } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") {
-          options.onStopped?.();
+        if (
+          controller.signal.aborted ||
+          (error instanceof Error && error.name === "AbortError")
+        ) {
+          notifyStopped();
           return;
         }
 
@@ -51,16 +72,22 @@ export function useChat(options: useChatOptions = {}) {
   const sendMessage = (request: AIRequest) => {
     if (abortControllerRef.current) return;
 
+    isSettledRef.current = false;
+    abortControllerRef.current = new AbortController();
     mutation.mutate(request);
   };
 
-  const stop = () => {
-    abortControllerRef.current?.abort();
+  const stopPrompt = () => {
+    const controller = abortControllerRef.current;
+    if (!controller || isSettledRef.current) return;
+
+    controller.abort();
+    notifyStopped();
   };
 
   return {
     sendMessage,
-    stop,
+    stopPrompt,
     isPending: mutation.isPending,
     isError: mutation.isError,
     error: mutation.error,

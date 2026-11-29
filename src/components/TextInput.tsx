@@ -7,6 +7,7 @@ interface TextInputProps {
   multiline?: boolean;
   onContentSizeChange?: (event: any) => void;
   style?: object;
+  editable?: boolean;
 }
 
 export default function TextInput({
@@ -16,6 +17,7 @@ export default function TextInput({
   multiline = false,
   onContentSizeChange,
   style = {},
+  editable = true,
 }: TextInputProps) {
   return (
     <View>
@@ -28,6 +30,7 @@ export default function TextInput({
         multiline={multiline}
         onContentSizeChange={onContentSizeChange}
         style={style}
+        editable={editable}
       />
     </View>
   );
