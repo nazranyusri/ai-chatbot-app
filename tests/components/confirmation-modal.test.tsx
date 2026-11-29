@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@testing-library/react-native";
+import React from "react";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import Button from "../../src/components/Button";
@@ -7,7 +8,6 @@ import { ConfirmationModalProvider } from "../../src/providers/ConfirmationModal
 
 jest.mock("../../src/components/BottomModal", () => {
   const React = require("react");
-  const { View: MockView } = require("react-native");
   const mockBottomSheet = {
     present: jest.fn(),
     dismiss: jest.fn(),
@@ -32,7 +32,7 @@ jest.mock("../../src/components/BottomModal", () => {
         };
       }, [bottomSheetRef]);
 
-      return React.createElement(MockView, null, children);
+      return children;
     },
   };
 });
@@ -52,28 +52,28 @@ function ConfirmationModalHarness({
 }) {
   const { showModal, closeModal } = useConfirmationModal();
 
-  return (
-    <View>
-      <Button
-        title="Open modal"
-        onPress={() =>
-          showModal({
-            title: "Delete conversation?",
-            description: "This action cannot be undone.",
-            onCancel,
-            onSubmit,
-          })
-        }
-        accessibilityLabel="Open confirmation modal"
-        accessibilityHint="Displays a confirmation dialog before deleting a conversation"
-      />
-      <Button
-        title="Close modal"
-        onPress={closeModal}
-        accessibilityLabel="Close confirmation modal"
-        accessibilityHint="Closes the confirmation dialog"
-      />
-    </View>
+  return React.createElement(
+    View,
+    null,
+    React.createElement(Button, {
+      title: "Open modal",
+      onPress: () =>
+        showModal({
+          title: "Delete conversation?",
+          description: "This action cannot be undone.",
+          onCancel,
+          onSubmit,
+        }),
+      accessibilityLabel: "Open confirmation modal",
+      accessibilityHint:
+        "Displays a confirmation dialog before deleting a conversation",
+    }),
+    React.createElement(Button, {
+      title: "Close modal",
+      onPress: closeModal,
+      accessibilityLabel: "Close confirmation modal",
+      accessibilityHint: "Closes the confirmation dialog",
+    }),
   );
 }
 
@@ -87,9 +87,11 @@ describe("useConfirmationModal", () => {
     const onCancel = jest.fn();
     const onSubmit = jest.fn();
     const { getByText } = await render(
-      <ConfirmationModalProvider>
-        <ConfirmationModalHarness onCancel={onCancel} onSubmit={onSubmit} />
-      </ConfirmationModalProvider>,
+      React.createElement(
+        ConfirmationModalProvider,
+        null,
+        React.createElement(ConfirmationModalHarness, { onCancel, onSubmit }),
+      ),
     );
 
     await fireEvent.press(getByText("Open modal"));
@@ -109,9 +111,11 @@ describe("useConfirmationModal", () => {
     const onCancel = jest.fn();
     const onSubmit = jest.fn();
     const { getByText } = await render(
-      <ConfirmationModalProvider>
-        <ConfirmationModalHarness onCancel={onCancel} onSubmit={onSubmit} />
-      </ConfirmationModalProvider>,
+      React.createElement(
+        ConfirmationModalProvider,
+        null,
+        React.createElement(ConfirmationModalHarness, { onCancel, onSubmit }),
+      ),
     );
 
     await fireEvent.press(getByText("Open modal"));

@@ -105,4 +105,69 @@ describe("Chat route response modes", () => {
     unmount();
     queryClient.clear();
   });
+
+  it("saves partial real-mode output as failed when streaming errors", async () => {
+    useChatStore.getState().setUseRealAI(true);
+    const streamError = new Error("Provider unavailable");
+    mockedSendChatMessage.mockImplementation(() =>
+      (async function* () {
+        yield { type: "token", content: "Partial response" };
+        throw streamError;
+      })(),
+    );
+    const {
+      findByText,
+      getByLabelText,
+      getByPlaceholderText,
+      queryClient,
+      unmount,
+    } = await renderWithProviders(<ChatScreen />);
+
+    await fireEvent.changeText(
+      getByPlaceholderText("Ask me anything..."),
+      "Hello",
+    );
+    await fireEvent.press(getByLabelText("Send message"));
+
+    await findByText("Partial response");
+    await waitFor(() => {
+      const messages = useChatStore.getState().conversations[0]?.messages;
+      expect(messages?.[messages.length - 1]).toEqual(
+        expect.objectContaining({
+          content: "Partial response",
+          status: "failed",
+        }),
+      );
+    });
+    unmount();
+    queryClient.clear();
+  });
+
+  it("saves the partial mock response as stopped", async () => {
+    jest.spyOn(Math, "random").mockReturnValue(0);
+    const {
+      findByText,
+      getByLabelText,
+      getByPlaceholderText,
+      queryClient,
+      unmount,
+    } = await renderWithProviders(<ChatScreen />);
+
+    await fireEvent.changeText(
+      getByPlaceholderText("Ask me anything..."),
+      "Hello",
+    );
+    await fireEvent.press(getByLabelText("Send message"));
+    await findByText(/Thanks for your/);
+    await fireEvent.press(getByLabelText("Stop response generation"));
+
+    await waitFor(() => {
+      const messages = useChatStore.getState().conversations[0]?.messages;
+      expect(messages?.[messages.length - 1]).toEqual(
+        expect.objectContaining({ status: "stopped" }),
+      );
+    });
+    unmount();
+    queryClient.clear();
+  });
 });
