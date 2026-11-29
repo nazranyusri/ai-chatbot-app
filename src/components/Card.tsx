@@ -4,11 +4,23 @@ interface CardProps {
   className?: string;
   children: React.ReactNode;
   onPress?: () => void;
+  accessibilityRole?: "button";
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
 }
 
-export default function Card({ className, children, onPress }: CardProps) {
+export default function Card({
+  className,
+  children,
+  onPress,
+  accessibilityRole,
+  accessibilityLabel,
+  accessibilityHint,
+}: CardProps) {
   const Container = onPress ? Pressable : View;
-  const containerProps = onPress ? { onPress } : {};
+  const containerProps = onPress
+    ? { onPress, accessibilityRole, accessibilityLabel, accessibilityHint }
+    : {};
 
   return (
     <Container

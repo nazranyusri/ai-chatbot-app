@@ -74,6 +74,8 @@ export default function ChatWrapper({
           icon="pencil-outline"
           iconSize={14}
           onPress={() => openEditor(message)}
+          accessibilityLabel="Edit message"
+          accessibilityHint="Opens the editor for this message"
         />
       </View>
     </View>
@@ -88,6 +90,8 @@ export default function ChatWrapper({
           icon="sync"
           iconSize={14}
           onPress={() => {}}
+          accessibilityLabel="Regenerate response"
+          accessibilityHint="Requests a new assistant response"
         />
       </View>
     </View>

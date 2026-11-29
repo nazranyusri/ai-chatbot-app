@@ -26,10 +26,11 @@ export interface DropdownOption {
 interface ActionDropdownProps {
   options: DropdownOption[];
   menuWidth?: number;
-  // add icon props
   iconVariant: IconButtonVariant;
   icon: IoniconName | MaterialCommunityIconName;
   iconProvider: IconButtonProvider;
+  accessibilityLabel: string;
+  accessibilityHint?: string;
 }
 
 interface AnchorRect {
@@ -45,6 +46,8 @@ export default function ActionDropdown({
   iconVariant,
   icon,
   iconProvider,
+  accessibilityLabel,
+  accessibilityHint,
 }: ActionDropdownProps) {
   const triggerRef = useRef<ComponentRef<typeof View>>(null);
   const [anchor, setAnchor] = useState<AnchorRect | null>(null);
@@ -86,6 +89,8 @@ export default function ActionDropdown({
           icon={icon}
           iconProvider={iconProvider}
           onPress={handleOpen}
+          accessibilityLabel={accessibilityLabel}
+          accessibilityHint={accessibilityHint}
         />
       </View>
       <Modal
@@ -119,6 +124,7 @@ export default function ActionDropdown({
                       : ""
                   }`}
                   accessibilityRole="button"
+                  accessibilityLabel={option.label}
                 >
                   {option.icon}
                   <Text

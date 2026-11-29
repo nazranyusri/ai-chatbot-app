@@ -30,7 +30,13 @@ export default function BasicHeader({
   return (
     <View className="flex-row items-center pb-3 mb-4">
       {requireBackButton && (
-        <Pressable onPress={handleBack}>
+        <Pressable
+          onPress={handleBack}
+          hitSlop={4}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          accessibilityHint="Returns to the previous screen"
+        >
           <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
         </Pressable>
       )}

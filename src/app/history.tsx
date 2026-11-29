@@ -63,23 +63,25 @@ export default function HistoryScreen() {
   }
 
   return (
-    <Layout>
+    <Layout className="pb-0">
       <BasicHeader
         onBackPress={() => router.push("/")}
         defaultBackRoute="/"
         title="Chat history"
       />
       <View className="flex-1 w-full items-center">
-        <View className="w-full max-w-3xl">
+        <View className="flex-1 w-full max-w-3xl">
           {hydrationError && (
-            <ExceptionCard
-              title="Failed to load conversations"
-              message="There was an error while loading your conversations. Please try again later"
-            />
+            <View className="pb-6">
+              <ExceptionCard
+                title="Failed to load conversations"
+                message="There was an error while loading your conversations. Please try again later"
+              />
+            </View>
           )}
 
           {orderedConversations.length === 0 ? (
-            <View>
+            <View className="pb-6">
               <ExceptionCard
                 title="No recent conversations"
                 message="Start a new chat to see your conversation history here."
@@ -96,11 +98,11 @@ export default function HistoryScreen() {
           ) : (
             <ScrollView
               className="w-full flex-1"
-              contentContainerClassName="flex-grow w-full items-center"
+              contentContainerClassName="flex-grow w-full items-center pb-6"
               showsVerticalScrollIndicator={false}
             >
               <View className="w-full max-w-3xl">
-                {orderedConversations.map((conversation) => {
+                {orderedConversations.map((conversation, index) => {
                   const latestUserMessage = conversation.messages.findLast(
                     (message) => message.role === MessageRole.USER,
                   );
@@ -110,8 +112,11 @@ export default function HistoryScreen() {
                   return (
                     <Card
                       key={conversation.id}
-                      className="mb-4 rounded-2xl bg-transparent border border-core-stroke"
+                      className={`${index < orderedConversations.length - 1 ? "mb-4" : ""} rounded-2xl bg-transparent border border-core-stroke`}
                       onPress={() => openConversation(conversation.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${conversation.title}. ${preview}`}
+                      accessibilityHint="Opens this conversation"
                     >
                       <View className="gap-2">
                         <View className="flex-row items-baseline justify-between gap-3">
@@ -125,6 +130,8 @@ export default function HistoryScreen() {
                             iconVariant="ghost"
                             icon="dots-horizontal"
                             iconProvider="MaterialCommunityIcons"
+                            accessibilityLabel={`Actions for ${conversation.title}`}
+                            accessibilityHint="Opens conversation actions"
                             options={dropdownOptions(conversation.id)}
                           />
                         </View>

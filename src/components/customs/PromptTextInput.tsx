@@ -59,6 +59,8 @@ export default function PromptTextInput({
             setInputHeight(SINGLE_LINE_HEIGHT);
           }}
           disabled={!isValidMessage(value)}
+          accessibilityLabel="Send message"
+          accessibilityHint="Sends your message to the assistant"
         />
       </View>
     </View>

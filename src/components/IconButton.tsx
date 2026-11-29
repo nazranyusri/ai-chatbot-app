@@ -15,6 +15,8 @@ interface ButtonProps {
   iconProvider?: IconButtonProvider;
   iconSize?: number;
   onPress: () => void;
+  accessibilityLabel: string;
+  accessibilityHint?: string;
   disabled?: boolean;
   isLoading?: boolean; // to be implemented
 }
@@ -26,6 +28,8 @@ export default function IconButton({
   iconProvider = "Ionicons",
   iconSize = 20,
   onPress,
+  accessibilityLabel,
+  accessibilityHint,
   disabled,
 }: ButtonProps) {
   const getButtonStyles = () => {
@@ -60,7 +64,10 @@ export default function IconButton({
       className={`${getButtonStyles()} ${buttonClassName || ""} disabled:opacity-50`}
       onPress={onPress}
       disabled={disabled}
+      hitSlop={4}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
     >
       {iconProvider === "MaterialCommunityIcons" ? (
         <MaterialCommunityIcons

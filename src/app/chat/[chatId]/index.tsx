@@ -170,7 +170,7 @@ export default function ChatScreen() {
   }
 
   return (
-    <Layout>
+    <Layout className="pb-0">
       <BasicHeader
         defaultBackRoute="/history"
         title={conversation.title}
@@ -179,6 +179,8 @@ export default function ChatScreen() {
             <IconButton
               variant="secondary"
               icon="create-outline"
+              accessibilityLabel="Start a new chat"
+              accessibilityHint="Opens a blank conversation"
               onPress={() => {
                 router.push("/");
               }}
@@ -187,6 +189,8 @@ export default function ChatScreen() {
               iconVariant="secondary"
               icon="dots-horizontal"
               iconProvider="MaterialCommunityIcons"
+              accessibilityLabel={`Actions for ${conversation.title}`}
+              accessibilityHint="Opens conversation actions"
               options={dropdownOptions(conversation.id)}
             />
           </View>
@@ -220,9 +224,9 @@ export default function ChatScreen() {
 
         <View
           pointerEvents="box-none"
-          className="absolute bottom-0 left-0 right-0 items-center pb-4"
+          className="absolute bottom-0 left-0 right-0 items-center"
         >
-          <View className="w-full max-w-3xl">
+          <View className="w-full max-w-3xl pb-6">
             <PromptTextInput
               value={promptInput}
               onChangeText={setPromptInput}

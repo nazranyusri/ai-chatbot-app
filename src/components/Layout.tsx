@@ -3,9 +3,13 @@ import { StyleSheet, View } from "react-native";
 
 interface LayoutProps {
   children: React.ReactNode;
+  className?: string;
 }
 
-export default function Layout({ children }: LayoutProps): React.ReactNode {
+export default function Layout({
+  children,
+  className,
+}: LayoutProps): React.ReactNode {
   return (
     <View className="flex-1 relative">
       <LinearGradient
@@ -15,7 +19,7 @@ export default function Layout({ children }: LayoutProps): React.ReactNode {
         pointerEvents="none"
         style={StyleSheet.absoluteFill}
       />
-      <View className="flex-1 px-4 py-6">{children}</View>
+      <View className={`flex-1 px-4 py-6 ${className || ""}`}>{children}</View>
     </View>
   );
 }
