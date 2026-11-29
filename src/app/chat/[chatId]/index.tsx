@@ -17,6 +17,7 @@ import ExceptionCard from "../../../components/ExceptionCard";
 import Button from "../../../components/Button";
 import IconButton from "../../../components/IconButton";
 import ActionDropdown from "../../../components/ActionDropdown";
+import useConfirmationModal from "../../../hooks/useConfirmationModal";
 
 export default function ChatScreen() {
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
@@ -30,6 +31,8 @@ export default function ChatScreen() {
   );
   const addMessage = useChatStore((state) => state.addMessage);
   const deleteConversation = useChatStore((state) => state.deleteConversation);
+
+  const { showModal, closeModal } = useConfirmationModal();
 
   const onSubmitPrompt = () => {
     const content = promptInput.trim();
@@ -45,8 +48,23 @@ export default function ChatScreen() {
       label: "Delete",
       destructive: true,
       onPress: () => {
-        deleteConversation(conversationId);
-        router.push("/history");
+        showModal({
+          title: "Delete conversation",
+          description:
+            "Are you sure you want to delete this conversation? This action cannot be undone",
+          onCancelLabel: "Cancel",
+          onCancel: () => {
+            closeModal();
+          },
+          onSubmitLabel: "Delete",
+          onSubmit: () => {
+            deleteConversation(conversationId);
+            closeModal();
+            router.push({
+              pathname: "/history",
+            });
+          },
+        });
       },
     },
   ];

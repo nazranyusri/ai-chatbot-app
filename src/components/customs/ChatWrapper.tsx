@@ -113,12 +113,12 @@ export default function ChatWrapper({ contexts }: ChatWrapperProps) {
           </ScrollView>
         </View>
 
-        <View className="mt-2 mb-2">
-          <Text className="text-sm text-text-secondary text-justify">
-            Your edited message will replace the original. All messages after it
-            will be removed, and a new assistant response will be generated
-            using your edited message and the conversation before it. Do you
-            want to continue?
+        <View className="mb-2">
+          <Text className="text-xs text-text-secondary text-justify">
+            Note: Your edited message will replace the original. All messages
+            after it will be removed, and a new assistant response will be
+            generated using your edited message and the conversation before it.
+            Do you want to continue?
           </Text>
         </View>
 

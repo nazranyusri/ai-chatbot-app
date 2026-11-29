@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback } from "react";
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -9,19 +9,19 @@ import {
 interface BottomSheetModalProps {
   bottomSheetRef: React.RefObject<BottomSheetModal | null>;
   onDismiss?: () => void;
-  snapPoints?: (string | number)[];
+  // snapPoints?: (string | number)[];
   children: React.ReactNode;
 }
 
-const DEFAULT_SNAP_POINTS = ["45%", "80%"];
+// const DEFAULT_SNAP_POINTS = ["45%", "80%"];
 
 export default function BottomModal({
   bottomSheetRef,
   onDismiss,
-  snapPoints = DEFAULT_SNAP_POINTS,
+  // snapPoints = DEFAULT_SNAP_POINTS,
   children,
 }: BottomSheetModalProps) {
-  const memoizedSnapPoints = useMemo(() => snapPoints, [snapPoints]);
+  // const memoizedSnapPoints = useMemo(() => snapPoints, [snapPoints]);
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -39,8 +39,8 @@ export default function BottomModal({
     <BottomSheetModal
       ref={bottomSheetRef}
       index={0}
-      snapPoints={memoizedSnapPoints}
-      enableDynamicSizing={false}
+      // snapPoints={memoizedSnapPoints}
+      enableDynamicSizing={true}
       backdropComponent={renderBackdrop}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"

@@ -9,12 +9,15 @@ import { useMemo } from "react";
 import ExceptionCard from "../components/ExceptionCard";
 import Button from "../components/Button";
 import ActionDropdown from "../components/ActionDropdown";
+import useConfirmationModal from "../hooks/useConfirmationModal";
 
 export default function HistoryScreen() {
   const hasHydrated = useChatStore((state) => state.hasHydrated);
   const hydrationError = useChatStore((state) => state.hydrationError);
   const conversations = useChatStore((state) => state.conversations);
   const deleteConversation = useChatStore((state) => state.deleteConversation);
+
+  const { showModal } = useConfirmationModal();
 
   const orderedConversations = useMemo(() => {
     return [...conversations].sort((a, b) =>
@@ -33,7 +36,19 @@ export default function HistoryScreen() {
     {
       label: "Delete",
       destructive: true,
-      onPress: () => deleteConversation(conversationId),
+      onPress: () => {
+        showModal({
+          title: "Delete conversation",
+          description:
+            "Are you sure you want to delete this conversation? This action cannot be undone",
+          onCancelLabel: "Cancel",
+          onCancel: () => {},
+          onSubmitLabel: "Delete",
+          onSubmit: () => {
+            deleteConversation(conversationId);
+          },
+        });
+      },
     },
   ];
 
