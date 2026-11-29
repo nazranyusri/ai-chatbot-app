@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import Layout from "../components/Layout";
 import PromptTextInput from "../components/customs/PromptTextInput";
-import { LOCAL_ASSISTANT_REPLY, MessageRole } from "../constants/message";
+import { MessageRole } from "../constants/message";
 import { useChatStore } from "../stores/chat";
 import BasicHeader from "../components/BasicHeader";
 import Button from "../components/Button";
@@ -19,18 +19,17 @@ export default function App() {
   const createConversation = useChatStore((state) => state.createConversation);
   const addMessage = useChatStore((state) => state.addMessage);
 
-  // Handle submit prompt and create new conversation
+  // Function declaration
   const onSubmitPrompt = () => {
     const content = promptInput.trim();
     if (!content || !hasHydrated) return;
 
     const conversationId = createConversation();
     addMessage(conversationId, MessageRole.USER, content);
-    addMessage(conversationId, MessageRole.ASSISTANT, LOCAL_ASSISTANT_REPLY);
     setPromptInput("");
     router.push({
       pathname: "/chat/[chatId]",
-      params: { chatId: conversationId },
+      params: { chatId: conversationId, autoSend: "true" },
     });
   };
 

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -10,7 +10,7 @@ import {
 import ChatWrapper from "../../../components/customs/ChatWrapper";
 import PromptTextInput from "../../../components/customs/PromptTextInput";
 import Layout from "../../../components/Layout";
-import { LOCAL_ASSISTANT_REPLY, MessageRole } from "../../../constants/message";
+import { MessageRole } from "../../../constants/message";
 import { useChatStore } from "../../../stores/chat";
 import BasicHeader from "../../../components/BasicHeader";
 import ExceptionCard from "../../../components/ExceptionCard";
@@ -18,12 +18,22 @@ import Button from "../../../components/Button";
 import IconButton from "../../../components/IconButton";
 import ActionDropdown from "../../../components/ActionDropdown";
 import useConfirmationModal from "../../../hooks/useConfirmationModal";
+import { useChat } from "../../../hooks/useChat";
 
 export default function ChatScreen() {
-  const { chatId } = useLocalSearchParams<{ chatId: string }>();
+  // Init
+  const { chatId, autoSend } = useLocalSearchParams<{
+    chatId: string;
+    autoSend?: string;
+  }>();
+  const replyRef = useRef("");
+  const initialSendHandledRef = useRef(false);
 
+  // State declaration
   const [promptInput, setPromptInput] = useState("");
+  const [streamingReply, setStreamingReply] = useState("");
 
+  // Store declaration
   const hasHydrated = useChatStore((state) => state.hasHydrated);
   const hydrationError = useChatStore((state) => state.hydrationError);
   const conversation = useChatStore((state) =>
@@ -32,16 +42,75 @@ export default function ChatScreen() {
   const addMessage = useChatStore((state) => state.addMessage);
   const deleteConversation = useChatStore((state) => state.deleteConversation);
 
-  const { showModal, closeModal } = useConfirmationModal();
+  // Hook declaration
+  const { sendMessage, isPending } = useChat({
+    onToken: (token) => {
+      replyRef.current += token;
+      setStreamingReply((current) => current + token);
+    },
+    onComplete: () => {
+      addMessage(chatId, MessageRole.ASSISTANT, replyRef.current);
+      replyRef.current = "";
+      setStreamingReply("");
+    },
+    onStopped: () => {
+      addMessage(chatId, MessageRole.ASSISTANT, replyRef.current);
+      replyRef.current = "";
+      setStreamingReply("");
+    },
+  });
+
+  // Function declaration
+  const sendStoredConversation = useCallback(
+    (conversationId: string) => {
+      const latestConversation = useChatStore
+        .getState()
+        .conversations.find((item) => item.id === conversationId);
+
+      if (!latestConversation) {
+        throw new Error(`Conversation "${conversationId}" was not found.`);
+      }
+
+      replyRef.current = "";
+      setStreamingReply("");
+      sendMessage({
+        conversationID: latestConversation.id,
+        messages: latestConversation.messages.map(({ role, content }) => ({
+          role,
+          content,
+        })),
+      });
+    },
+    [sendMessage],
+  );
 
   const onSubmitPrompt = () => {
     const content = promptInput.trim();
-    if (!content || !conversation || !hasHydrated) return;
+    if (!content || !conversation || !hasHydrated || isPending) return;
 
     addMessage(conversation.id, MessageRole.USER, content);
-    addMessage(conversation.id, MessageRole.ASSISTANT, LOCAL_ASSISTANT_REPLY);
+    sendStoredConversation(conversation.id);
+
     setPromptInput("");
   };
+
+  // Effect declaration
+  useEffect(() => {
+    if (
+      autoSend !== "true" ||
+      !hasHydrated ||
+      !conversation ||
+      initialSendHandledRef.current
+    ) {
+      return;
+    }
+
+    initialSendHandledRef.current = true;
+    sendStoredConversation(conversation.id);
+  }, [autoSend, conversation, hasHydrated, sendStoredConversation]);
+
+  // Modal declaration
+  const { showModal, closeModal } = useConfirmationModal();
 
   const dropdownOptions = (conversationId: string) => [
     {
@@ -100,6 +169,20 @@ export default function ChatScreen() {
     );
   }
 
+  const displayedMessages = streamingReply
+    ? [
+        ...conversation.messages,
+        {
+          id: `${conversation.id}-streaming-assistant`,
+          conversationId: conversation.id,
+          role: MessageRole.ASSISTANT,
+          content: streamingReply,
+          status: "streaming" as const,
+          createdAt: conversation.updatedAt,
+        },
+      ]
+    : conversation.messages;
+
   return (
     <Layout>
       <BasicHeader
@@ -140,7 +223,7 @@ export default function ChatScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View className="w-full max-w-3xl">
-            <ChatWrapper contexts={conversation.messages} />
+            <ChatWrapper contexts={displayedMessages} />
           </View>
         </ScrollView>
 

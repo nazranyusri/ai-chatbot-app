@@ -19,3 +19,21 @@ export interface Chat {
   updatedAt: string;
   messages: Message[];
 }
+
+export interface AIRequest {
+  conversationID: string;
+  messages: { role: MessageRole; content: string }[];
+}
+
+export type AIResponse =
+  | {
+      type: "token";
+      content: string;
+    }
+  | {
+      type: "done";
+    }
+  | {
+      type: "error";
+      message: string;
+    };
