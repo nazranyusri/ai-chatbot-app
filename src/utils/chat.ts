@@ -33,6 +33,17 @@ export function getConversationOrThrow(
   return conversation;
 }
 
+function getMessageIndexOrThrow(conversation: Chat, messageId: string): number {
+  const messageIndex = conversation.messages.findIndex(
+    (message) => message.id === messageId,
+  );
+  if (messageIndex === -1) {
+    throw new Error(`Message "${messageId}" was not found.`);
+  }
+
+  return messageIndex;
+}
+
 export function getMessageOrThrow(
   conversation: Chat,
   messageId: string,
@@ -47,7 +58,7 @@ export function getMessageOrThrow(
     failedMessage.role !== MessageRole.ASSISTANT ||
     failedMessage.status !== "failed"
   ) {
-    throw new Error(`Message "${messageId}" was not found.`);
+    throw new Error(`Failed assistant message "${messageId}" was not found.`);
   }
 
   return messageIndex;
@@ -100,7 +111,7 @@ export function editMessageInConversation(
   messageId: string,
   newContent: string,
 ): Chat {
-  const messageIndex = getMessageOrThrow(conversation, messageId);
+  const messageIndex = getMessageIndexOrThrow(conversation, messageId);
 
   const updatedMessage: Message = {
     ...conversation.messages[messageIndex],

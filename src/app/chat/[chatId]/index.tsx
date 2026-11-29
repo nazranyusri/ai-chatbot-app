@@ -25,6 +25,12 @@ import {
   getConversationOrThrow,
 } from "../../../utils/chat";
 
+function getErrorDescription(error: unknown) {
+  return error instanceof Error
+    ? error.message
+    : "The action could not be completed.";
+}
+
 export default function ChatScreen() {
   // Init
   const { chatId, autoSend } = useLocalSearchParams<{
@@ -47,6 +53,32 @@ export default function ChatScreen() {
   const addMessage = useChatStore((state) => state.addMessage);
   const deleteConversation = useChatStore((state) => state.deleteConversation);
 
+  const { showModal, closeModal } = useConfirmationModal();
+
+  const showActionError = useCallback(
+    (title: string, description: string) => {
+      showModal({
+        title,
+        description,
+        onCancelLabel: "Close",
+        onSubmitLabel: "OK",
+        onCancel: closeModal,
+      });
+    },
+    [closeModal, showModal],
+  );
+
+  const addAssistantMessage = (
+    content: string,
+    status?: "failed" | "stopped",
+  ) => {
+    try {
+      addMessage(chatId, MessageRole.ASSISTANT, content, status);
+    } catch (error) {
+      showActionError("Couldn't save the response", getErrorDescription(error));
+    }
+  };
+
   // Hook declaration
   const { sendMessage, isPending, stopPrompt } = useChat({
     onToken: (token) => {
@@ -54,17 +86,17 @@ export default function ChatScreen() {
       setStreamingReply((current) => current + token);
     },
     onComplete: () => {
-      addMessage(chatId, MessageRole.ASSISTANT, replyRef.current);
+      addAssistantMessage(replyRef.current);
       replyRef.current = "";
       setStreamingReply("");
     },
     onStopped: () => {
-      addMessage(chatId, MessageRole.ASSISTANT, replyRef.current, "stopped");
+      addAssistantMessage(replyRef.current, "stopped");
       replyRef.current = "";
       setStreamingReply("");
     },
     onError: () => {
-      addMessage(chatId, MessageRole.ASSISTANT, replyRef.current, "failed");
+      addAssistantMessage(replyRef.current, "failed");
       replyRef.current = "";
       setStreamingReply("");
     },
@@ -82,46 +114,63 @@ export default function ChatScreen() {
 
   const sendStoredConversation = useCallback(
     (conversationId: string) => {
-      const latestConversation = getConversationOrThrow(
-        useChatStore.getState().conversations,
-        conversationId,
-      );
+      try {
+        const latestConversation = getConversationOrThrow(
+          useChatStore.getState().conversations,
+          conversationId,
+        );
 
-      startRequest({
-        conversationID: latestConversation.id,
-        messages: latestConversation.messages.map(({ role, content }) => ({
-          role,
-          content,
-        })),
-      });
+        startRequest({
+          conversationID: latestConversation.id,
+          messages: latestConversation.messages.map(({ role, content }) => ({
+            role,
+            content,
+          })),
+        });
+      } catch (error) {
+        showActionError(
+          "Couldn't open this conversation",
+          getErrorDescription(error),
+        );
+      }
     },
-    [startRequest],
+    [showActionError, startRequest],
   );
 
   const retryFailedMessage = useCallback(
     (messageId: string) => {
-      const latestConversation = getConversationOrThrow(
-        useChatStore.getState().conversations,
-        chatId,
-      );
+      try {
+        const latestConversation = getConversationOrThrow(
+          useChatStore.getState().conversations,
+          chatId,
+        );
 
-      const { conversationID, messages } = createRetryRequest(
-        latestConversation,
-        messageId,
-      );
-      startRequest({ conversationID, messages });
+        const { conversationID, messages } = createRetryRequest(
+          latestConversation,
+          messageId,
+        );
+        startRequest({ conversationID, messages });
+      } catch (error) {
+        showActionError(
+          "Couldn't retry this response",
+          getErrorDescription(error),
+        );
+      }
     },
-    [chatId, startRequest],
+    [chatId, showActionError, startRequest],
   );
 
   const onSubmitPrompt = () => {
     const content = promptInput.trim();
     if (!content || !conversation || !hasHydrated || isPending) return;
 
-    addMessage(conversation.id, MessageRole.USER, content);
-    sendStoredConversation(conversation.id);
-
-    setPromptInput("");
+    try {
+      addMessage(conversation.id, MessageRole.USER, content);
+      sendStoredConversation(conversation.id);
+      setPromptInput("");
+    } catch (error) {
+      showActionError("Couldn't send your message", getErrorDescription(error));
+    }
   };
 
   // Effect declaration
@@ -139,8 +188,9 @@ export default function ChatScreen() {
     sendStoredConversation(conversation.id);
   }, [autoSend, conversation, hasHydrated, sendStoredConversation]);
 
-  // Modal declaration
-  const { showModal, closeModal } = useConfirmationModal();
+  const handleEditError = (message: string) => {
+    showActionError("Couldn't edit message", message);
+  };
 
   const dropdownOptions = (conversationId: string) => [
     {
@@ -251,6 +301,7 @@ export default function ChatScreen() {
               isSending={isPending}
               onResend={sendStoredConversation}
               onRetry={retryFailedMessage}
+              onEditError={handleEditError}
             />
           </View>
         </ScrollView>

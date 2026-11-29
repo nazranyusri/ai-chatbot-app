@@ -32,6 +32,7 @@ describe("ChatWrapper", () => {
         isSending={false}
         onResend={jest.fn()}
         onRetry={onRetry}
+        onEditError={jest.fn()}
       />,
     );
 
@@ -79,6 +80,7 @@ describe("ChatWrapper", () => {
         isSending={false}
         onResend={jest.fn()}
         onRetry={jest.fn()}
+        onEditError={jest.fn()}
       />,
     );
 
@@ -101,6 +103,7 @@ describe("ChatWrapper", () => {
         streamingReply=""
         onResend={jest.fn()}
         onRetry={jest.fn()}
+        onEditError={jest.fn()}
       />,
     );
 

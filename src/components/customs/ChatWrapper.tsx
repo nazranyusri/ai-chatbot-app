@@ -17,6 +17,7 @@ interface ChatWrapperProps {
   isSending: boolean;
   onResend: (conversationId: string) => void;
   onRetry: (messageId: string) => void;
+  onEditError: (message: string) => void;
 }
 
 export default function ChatWrapper({
@@ -25,6 +26,7 @@ export default function ChatWrapper({
   isSending,
   onResend,
   onRetry,
+  onEditError,
 }: ChatWrapperProps) {
   // Init
   const bottomSheetRef = useRef<BottomSheetModal>(null);
@@ -46,7 +48,21 @@ export default function ChatWrapper({
   const saveEdit = () => {
     if (!editingMessage || !draftContent.trim() || isSending) return;
 
-    editMessage(editingMessage.conversationId, editingMessage.id, draftContent);
+    try {
+      editMessage(
+        editingMessage.conversationId,
+        editingMessage.id,
+        draftContent,
+      );
+    } catch (error) {
+      onEditError(
+        error instanceof Error
+          ? error.message
+          : "The message could not be edited.",
+      );
+      return;
+    }
+
     onResend(contexts.id);
     bottomSheetRef.current?.dismiss();
   };

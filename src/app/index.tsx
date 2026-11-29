@@ -14,6 +14,7 @@ import { useChatStore } from "../stores/chat";
 import BasicHeader from "../components/BasicHeader";
 import Button from "../components/Button";
 import ExceptionCard from "../components/ExceptionCard";
+import useConfirmationModal from "../hooks/useConfirmationModal";
 
 export default function App() {
   // State declarations
@@ -24,19 +25,33 @@ export default function App() {
   const hydrationError = useChatStore((state) => state.hydrationError);
   const createConversation = useChatStore((state) => state.createConversation);
   const addMessage = useChatStore((state) => state.addMessage);
+  const { showModal, closeModal } = useConfirmationModal();
 
   // Function declaration
   const onSubmitPrompt = () => {
     const content = promptInput.trim();
     if (!content || !hasHydrated) return;
 
-    const conversationId = createConversation();
-    addMessage(conversationId, MessageRole.USER, content);
-    setPromptInput("");
-    router.push({
-      pathname: "/chat/[chatId]",
-      params: { chatId: conversationId, autoSend: "true" },
-    });
+    try {
+      const conversationId = createConversation();
+      addMessage(conversationId, MessageRole.USER, content);
+      setPromptInput("");
+      router.push({
+        pathname: "/chat/[chatId]",
+        params: { chatId: conversationId, autoSend: "true" },
+      });
+    } catch (error) {
+      showModal({
+        title: "Couldn't start a new chat",
+        description:
+          error instanceof Error
+            ? error.message
+            : "The chat could not be started.",
+        onCancelLabel: "Close",
+        onSubmitLabel: "OK",
+        onCancel: closeModal,
+      });
+    }
   };
 
   if (!hasHydrated) {

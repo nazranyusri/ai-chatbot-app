@@ -9,9 +9,9 @@ export interface ConfirmationModalOptions {
   title: string;
   description: string;
   onCancelLabel?: string;
-  onCancel: () => void;
+  onCancel?: () => void;
   onSubmitLabel?: string;
-  onSubmit: () => void;
+  onSubmit?: () => void;
 }
 
 interface ConfirmationModalProps extends ConfirmationModalOptions {
@@ -30,12 +30,12 @@ export default function ConfirmationModal({
   onSubmit,
 }: ConfirmationModalProps) {
   const handleCancel = () => {
-    onCancel();
+    onCancel?.();
     bottomSheetRef.current?.dismiss();
   };
 
   const handleSubmit = () => {
-    onSubmit();
+    onSubmit?.();
     bottomSheetRef.current?.dismiss();
   };
 
