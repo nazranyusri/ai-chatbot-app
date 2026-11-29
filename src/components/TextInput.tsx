@@ -1,4 +1,4 @@
-import { TextInput as RNTextInput, View } from "react-native";
+import { TextInput as RNTextInput } from "react-native";
 
 interface TextInputProps {
   placeholder?: string;
@@ -20,18 +20,16 @@ export default function TextInput({
   editable = true,
 }: TextInputProps) {
   return (
-    <View>
-      <RNTextInput
-        className="bg-core-input text-text-primary focus:outline-none"
-        placeholder={placeholder}
-        placeholderTextColor="#848E9C"
-        value={value}
-        onChangeText={onChangeText}
-        multiline={multiline}
-        onContentSizeChange={onContentSizeChange}
-        style={style}
-        editable={editable}
-      />
-    </View>
+    <RNTextInput
+      className="bg-core-input text-text-primary focus:outline-none"
+      placeholder={placeholder}
+      placeholderTextColor="#848E9C"
+      value={value}
+      onChangeText={onChangeText}
+      multiline={multiline}
+      onContentSizeChange={onContentSizeChange}
+      style={style}
+      editable={editable}
+    />
   );
 }

@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   View,
 } from "react-native";
@@ -13,7 +12,6 @@ import Layout from "../../../components/Layout";
 import { useChatStore } from "../../../stores/chat";
 import BasicHeader from "../../../components/BasicHeader";
 import ExceptionCard from "../../../components/ExceptionCard";
-import Button from "../../../components/Button";
 import IconButton from "../../../components/IconButton";
 import ActionDropdown from "../../../components/ActionDropdown";
 import useConfirmationModal from "../../../hooks/useConfirmationModal";
@@ -40,6 +38,7 @@ export default function ChatScreen() {
   const replyRef = useRef("");
   const initialSendHandledRef = useRef(false);
   const mockResponseActiveRef = useRef(false);
+  const isLeavingForHistoryRef = useRef(false);
   const mockResponseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -280,6 +279,13 @@ export default function ChatScreen() {
     sendStoredConversation(conversation.id);
   }, [autoSend, conversation, hasHydrated, sendStoredConversation]);
 
+  useEffect(() => {
+    if (!hasHydrated || conversation || isLeavingForHistoryRef.current) return;
+
+    isLeavingForHistoryRef.current = true;
+    router.replace("/history");
+  }, [conversation, hasHydrated]);
+
   const dropdownOptions = (conversationId: string) => [
     {
       label: "Delete",
@@ -295,11 +301,10 @@ export default function ChatScreen() {
           },
           onSubmitLabel: "Delete",
           onSubmit: () => {
-            deleteConversation(conversationId);
+            isLeavingForHistoryRef.current = true;
             closeModal();
-            router.push({
-              pathname: "/history",
-            });
+            router.replace("/history");
+            deleteConversation(conversationId);
           },
         });
       },
@@ -316,34 +321,11 @@ export default function ChatScreen() {
     );
   }
 
-  if (!conversation) {
-    return (
-      <Layout>
-        <View className="flex-1 items-center justify-center">
-          <ExceptionCard
-            title="Conversation not found"
-            message="The conversation you are looking for does not exist or has been deleted"
-          />
-          <View className="self-center mt-8">
-            <Button
-              title="Start new chat"
-              onPress={() => {
-                router.push("/");
-              }}
-              accessibilityLabel="Start a new chat"
-              accessibilityHint="Navigates to the home screen to start a new chat"
-            />
-          </View>
-        </View>
-      </Layout>
-    );
-  }
-
   return (
     <Layout className="pb-0">
       <BasicHeader
         defaultBackRoute="/history"
-        title={conversation.title}
+        title={conversation?.title ?? "Conversation"}
         rightElement={
           <View className="flex-row items-center gap-2">
             <IconButton
@@ -359,54 +341,54 @@ export default function ChatScreen() {
               iconVariant="secondary"
               icon="dots-horizontal"
               iconProvider="MaterialCommunityIcons"
-              accessibilityLabel={`Actions for ${conversation.title}`}
+              accessibilityLabel={`Actions for ${conversation?.title ?? "Conversation"}`}
               accessibilityHint="Opens conversation actions"
-              options={dropdownOptions(conversation.id)}
+              options={dropdownOptions(conversation?.id ?? "")}
             />
           </View>
         }
       />
+
       <KeyboardAvoidingView
-        className="relative flex-1 w-full items-center"
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        className="w-full flex-1 items-center"
+        behavior="padding"
       >
         {hydrationError && (
-          <ExceptionCard
-            title="Failed to load conversations"
-            message="There was an error while loading your conversations. Please try again later"
-          />
+          <View className="w-full max-w-3xl px-4 pt-2">
+            <ExceptionCard
+              title="Failed to load conversations"
+              message="There was an error while loading your conversations. Please try again later"
+            />
+          </View>
         )}
 
         <ScrollView
           className="w-full flex-1"
-          contentContainerClassName="flex-grow w-full items-center pb-40"
+          contentContainerClassName="flex-grow w-full items-center px-4 pb-6"
           showsVerticalScrollIndicator={false}
         >
-          <View className="w-full max-w-3xl">
-            <ChatWrapper
-              contexts={conversation}
-              streamingReply={streamingReply}
-              isSending={isSending}
-              onResend={sendStoredConversation}
-              onRetry={retryFailedMessage}
-              onEditError={handleEditError}
-            />
-          </View>
+          {conversation && (
+            <View className="w-full max-w-3xl">
+              <ChatWrapper
+                contexts={conversation}
+                streamingReply={streamingReply}
+                isSending={isSending}
+                onResend={sendStoredConversation}
+                onRetry={retryFailedMessage}
+                onEditError={handleEditError}
+              />
+            </View>
+          )}
         </ScrollView>
 
-        <View
-          pointerEvents="box-none"
-          className="absolute bottom-0 left-0 right-0 items-center"
-        >
-          <View className="w-full max-w-3xl pb-6">
-            <PromptTextInput
-              value={promptInput}
-              onChangeText={setPromptInput}
-              onPress={onSubmitPrompt}
-              onStop={stopResponse}
-              isLoading={isSending}
-            />
-          </View>
+        <View className="w-full max-w-3xl pb-10">
+          <PromptTextInput
+            value={promptInput}
+            onChangeText={setPromptInput}
+            onPress={onSubmitPrompt}
+            onStop={stopResponse}
+            isLoading={isSending}
+          />
         </View>
       </KeyboardAvoidingView>
     </Layout>

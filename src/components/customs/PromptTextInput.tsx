@@ -12,8 +12,8 @@ interface PromptTextInputProps {
   isLoading?: boolean;
 }
 
-export const MAX_INPUT_HEIGHT = 123;
-const SINGLE_LINE_HEIGHT = 19;
+export const MAX_INPUT_HEIGHT = 120;
+const SINGLE_LINE_HEIGHT = 20;
 
 export default function PromptTextInput({
   value,
@@ -28,18 +28,27 @@ export default function PromptTextInput({
   const handleChangeText = (text: string) => {
     if (!text) {
       setInputHeight(SINGLE_LINE_HEIGHT);
+      setIsExpanded(false);
     }
     onChangeText(text);
   };
 
+  const clampedHeight = Math.min(
+    Math.max(SINGLE_LINE_HEIGHT, inputHeight),
+    MAX_INPUT_HEIGHT,
+  );
+
   return (
     <View
-      className={`flex-1 ${isExpanded ? "" : "flex-row items-center gap-2"} rounded-2xl border border-core-stroke bg-core-input px-4 py-3 text-text-primary`}
+      className={`w-full rounded-3xl border border-core-stroke bg-core-input px-4 py-2.5 ${
+        isExpanded ? "flex-col" : "flex-row items-center gap-2"
+      }`}
     >
       <ScrollView
-        className="flex-1"
+        className={isExpanded ? "w-full" : "min-w-0 flex-1"}
         style={{ maxHeight: MAX_INPUT_HEIGHT }}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <TextInput
           placeholder="Ask me anything..."
@@ -48,14 +57,15 @@ export default function PromptTextInput({
           multiline
           onContentSizeChange={(event) => {
             const contentHeight = event.nativeEvent.contentSize.height;
-            setIsExpanded(contentHeight > SINGLE_LINE_HEIGHT);
-            setInputHeight(Math.max(SINGLE_LINE_HEIGHT, contentHeight));
+            setInputHeight(contentHeight);
+            setIsExpanded(contentHeight > SINGLE_LINE_HEIGHT + 6);
           }}
-          style={{ height: inputHeight }}
+          style={{ height: clampedHeight }}
           editable={!isLoading}
         />
       </ScrollView>
-      <View className={`${isExpanded ? "self-end mt-4" : ""}`}>
+
+      <View className={isExpanded ? "mt-2 self-end" : "shrink-0"}>
         <IconButton
           variant="primary"
           icon={isLoading ? "stop-sharp" : "arrow-up-sharp"}
@@ -67,6 +77,7 @@ export default function PromptTextInput({
 
             onPress();
             setInputHeight(SINGLE_LINE_HEIGHT);
+            setIsExpanded(false);
           }}
           disabled={!isValidMessage(value) && !isLoading}
           accessibilityLabel={

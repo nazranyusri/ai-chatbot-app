@@ -2,9 +2,10 @@ import { router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
-  Platform,
   Text,
+  TouchableWithoutFeedback,
   View,
 } from "react-native";
 import Layout from "../components/Layout";
@@ -69,48 +70,49 @@ export default function App() {
 
   return (
     <Layout>
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
-        <BasicHeader
-          requireBackButton={false}
-          defaultBackRoute="/"
-          rightElement={
-            <Button
-              variant="outline"
-              title="History"
-              onPress={() => router.push("/history")}
-              accessibilityLabel="View chat history"
-              accessibilityHint="Navigates to the history screen to view past conversations"
-            />
-          }
-        />
-        <View className="flex-1 w-full items-center justify-center">
-          <View className="w-full max-w-3xl">
-            <Text className="mb-10 text-center text-xl font-bold text-text-primary">
-              What’s on the agenda today?
-            </Text>
-            {hydrationError && (
-              <ExceptionCard
-                title="Failed to load conversations"
-                message="There was an error while loading your conversations. Please try again later"
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <View className="flex-1" testID="keyboard-dismiss-area">
+          <BasicHeader
+            requireBackButton={false}
+            defaultBackRoute="/"
+            rightElement={
+              <Button
+                variant="outline"
+                title="History"
+                onPress={() => router.push("/history")}
+                accessibilityLabel="View chat history"
+                accessibilityHint="Navigates to the history screen to view past conversations"
               />
-            )}
-            <PromptTextInput
-              value={promptInput}
-              onChangeText={setPromptInput}
-              onPress={onSubmitPrompt}
-            />
-            <View className="mt-8 flex-row items-center justify-center gap-2">
-              <Text className="text-text-primary text-base">
-                Connect to the AI provider for real responses
-              </Text>
-              <Switch value={useRealAI} onValueChange={setUseRealAI} />
+            }
+          />
+          <KeyboardAvoidingView className="flex-1" behavior="padding">
+            <View className="flex-1 w-full items-center justify-center">
+              <View className="w-full max-w-3xl">
+                <Text className="mb-10 text-center text-xl font-bold text-text-primary">
+                  What’s on the agenda today?
+                </Text>
+                {hydrationError && (
+                  <ExceptionCard
+                    title="Failed to load conversations"
+                    message="There was an error while loading your conversations. Please try again later"
+                  />
+                )}
+                <PromptTextInput
+                  value={promptInput}
+                  onChangeText={setPromptInput}
+                  onPress={onSubmitPrompt}
+                />
+                <View className="mt-8 flex-row items-center justify-center gap-2">
+                  <Text className="text-text-primary text-base">
+                    Connect to the AI provider for real responses
+                  </Text>
+                  <Switch value={useRealAI} onValueChange={setUseRealAI} />
+                </View>
+              </View>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </View>
-      </KeyboardAvoidingView>
+      </TouchableWithoutFeedback>
     </Layout>
   );
 }

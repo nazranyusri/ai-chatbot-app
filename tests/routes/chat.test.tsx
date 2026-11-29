@@ -1,5 +1,6 @@
 import { fireEvent, waitFor } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { router } from "expo-router";
 import { sendChatMessage } from "../../src/apis/aiAgent";
 import { mockResponse } from "../../src/constants/message";
 import ChatScreen from "../../src/app/chat/[chatId]";
@@ -8,7 +9,7 @@ import { renderWithProviders } from "../test-utils";
 
 jest.mock("expo-router", () => ({
   ...jest.requireActual("expo-router"),
-  router: { push: jest.fn() },
+  router: { push: jest.fn(), replace: jest.fn() },
   useLocalSearchParams: () => ({ chatId: "chat-1" }),
 }));
 
@@ -47,10 +48,23 @@ describe("Chat route response modes", () => {
       hydrationError: null,
     });
     mockedSendChatMessage.mockReset();
+    jest.mocked(router.replace).mockReset();
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it("routes to history instead of rendering a deleted conversation", async () => {
+    useChatStore.setState({ conversations: [] });
+    const { queryByText, unmount } = await renderWithProviders(<ChatScreen />);
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith("/history");
+    });
+
+    expect(queryByText("Conversation not found")).toBeNull();
+    unmount();
   });
 
   it("streams and saves a random mock response without calling the backend", async () => {
