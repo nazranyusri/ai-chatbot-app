@@ -1,0 +1,108 @@
+import { fireEvent, waitFor } from "@testing-library/react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { sendChatMessage } from "../../src/apis/aiAgent";
+import { mockResponse } from "../../src/constants/message";
+import ChatScreen from "../../src/app/chat/[chatId]";
+import { useChatStore } from "../../src/stores/chat";
+import { renderWithProviders } from "../test-utils";
+
+jest.mock("expo-router", () => ({
+  ...jest.requireActual("expo-router"),
+  router: { push: jest.fn() },
+  useLocalSearchParams: () => ({ chatId: "chat-1" }),
+}));
+
+jest.mock("../../src/hooks/useConfirmationModal", () => ({
+  __esModule: true,
+  default: () => ({ showModal: jest.fn(), closeModal: jest.fn() }),
+}));
+
+jest.mock("../../src/components/BottomModal", () => ({
+  __esModule: true,
+  default: () => null,
+}));
+
+jest.mock("../../src/apis/aiAgent", () => ({
+  sendChatMessage: jest.fn(),
+}));
+
+const mockedSendChatMessage = jest.mocked(sendChatMessage);
+
+describe("Chat route response modes", () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    await useChatStore.persist.clearStorage();
+    useChatStore.setState({
+      conversations: [
+        {
+          id: "chat-1",
+          title: "New chat",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+          messages: [],
+        },
+      ],
+      useRealAI: false,
+      hasHydrated: true,
+      hydrationError: null,
+    });
+    mockedSendChatMessage.mockReset();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("streams and saves a random mock response without calling the backend", async () => {
+    jest.spyOn(Math, "random").mockReturnValue(0);
+    const {
+      findByText,
+      getByLabelText,
+      getByPlaceholderText,
+      queryClient,
+      unmount,
+    } = await renderWithProviders(<ChatScreen />);
+
+    await fireEvent.changeText(
+      getByPlaceholderText("Ask me anything..."),
+      "Hello",
+    );
+    await fireEvent.press(getByLabelText("Send message"));
+
+    const firstChunk = await findByText(/Thanks for your/);
+    expect(firstChunk.props.children).not.toBe(mockResponse[0]);
+    expect(mockedSendChatMessage).not.toHaveBeenCalled();
+
+    await findByText(mockResponse[0]);
+    await waitFor(() => {
+      const messages = useChatStore.getState().conversations[0]?.messages;
+      expect(messages?.[messages.length - 1]?.content).toBe(mockResponse[0]);
+    });
+    unmount();
+    queryClient.clear();
+  });
+
+  it("calls the backend when real AI is enabled", async () => {
+    useChatStore.getState().setUseRealAI(true);
+    mockedSendChatMessage.mockImplementation(() =>
+      (async function* () {
+        yield { type: "token", content: "Live response" };
+        yield { type: "done" };
+      })(),
+    );
+    const { getByLabelText, getByPlaceholderText, queryClient, unmount } =
+      await renderWithProviders(<ChatScreen />);
+
+    await fireEvent.changeText(
+      getByPlaceholderText("Ask me anything..."),
+      "Hello",
+    );
+    await fireEvent.press(getByLabelText("Send message"));
+
+    await waitFor(() => {
+      expect(mockedSendChatMessage).toHaveBeenCalledTimes(1);
+    });
+    unmount();
+    queryClient.clear();
+  });
+});

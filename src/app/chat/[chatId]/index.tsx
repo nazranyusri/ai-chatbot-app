@@ -10,7 +10,6 @@ import {
 import ChatWrapper from "../../../components/customs/ChatWrapper";
 import PromptTextInput from "../../../components/customs/PromptTextInput";
 import Layout from "../../../components/Layout";
-import { MessageRole } from "../../../constants/message";
 import { useChatStore } from "../../../stores/chat";
 import BasicHeader from "../../../components/BasicHeader";
 import ExceptionCard from "../../../components/ExceptionCard";
@@ -19,6 +18,7 @@ import IconButton from "../../../components/IconButton";
 import ActionDropdown from "../../../components/ActionDropdown";
 import useConfirmationModal from "../../../hooks/useConfirmationModal";
 import { useChat } from "../../../hooks/useChat";
+import { mockResponse, MessageRole } from "../../../constants/message";
 import type { AIRequest } from "../../../schemas/messages";
 import {
   createRetryRequest,
@@ -39,20 +39,27 @@ export default function ChatScreen() {
   }>();
   const replyRef = useRef("");
   const initialSendHandledRef = useRef(false);
+  const mockResponseActiveRef = useRef(false);
+  const mockResponseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
   // State declaration
   const [promptInput, setPromptInput] = useState("");
   const [streamingReply, setStreamingReply] = useState("");
+  const [isMockPending, setIsMockPending] = useState(false);
 
   // Store declaration
+  const useRealAI = useChatStore((state) => state.useRealAI);
   const hasHydrated = useChatStore((state) => state.hasHydrated);
   const hydrationError = useChatStore((state) => state.hydrationError);
   const conversation = useChatStore((state) =>
     state.conversations.find((item) => item.id === chatId),
   );
-  const addMessage = useChatStore((state) => state.addMessage);
+  const addMessageToStore = useChatStore((state) => state.addMessage);
   const deleteConversation = useChatStore((state) => state.deleteConversation);
 
+  // Modal declaration
   const { showModal, closeModal } = useConfirmationModal();
 
   const showActionError = useCallback(
@@ -67,17 +74,6 @@ export default function ChatScreen() {
     },
     [closeModal, showModal],
   );
-
-  const addAssistantMessage = (
-    content: string,
-    status?: "failed" | "stopped",
-  ) => {
-    try {
-      addMessage(chatId, MessageRole.ASSISTANT, content, status);
-    } catch (error) {
-      showActionError("Couldn't save the response", getErrorDescription(error));
-    }
-  };
 
   // Hook declaration
   const { sendMessage, isPending, stopPrompt } = useChat({
@@ -101,15 +97,95 @@ export default function ChatScreen() {
       setStreamingReply("");
     },
   });
+  const isSending = isPending || isMockPending;
 
   // Function declaration
+  const addAssistantMessage = useCallback(
+    (content: string, status?: "failed" | "stopped") => {
+      try {
+        addMessageToStore(chatId, MessageRole.ASSISTANT, content, status);
+      } catch (error) {
+        showActionError(
+          "Couldn't save the response",
+          getErrorDescription(error),
+        );
+      }
+    },
+    [addMessageToStore, chatId, showActionError],
+  );
+
+  const onSubmitPrompt = () => {
+    const content = promptInput.trim();
+    if (!content || !conversation || !hasHydrated || isSending) return;
+
+    try {
+      addMessageToStore(conversation.id, MessageRole.USER, content);
+      sendStoredConversation(conversation.id);
+      setPromptInput("");
+    } catch (error) {
+      showActionError("Couldn't send your message", getErrorDescription(error));
+    }
+  };
+
+  const handleEditError = (message: string) => {
+    showActionError("Couldn't edit message", message);
+  };
+
+  const getMockResponse = useCallback(
+    (response: string) => {
+      const words = response.trim().split(/\s+/);
+      const chunks: string[] = [];
+
+      for (let index = 0; index < words.length; index += 3) {
+        const chunk = words.slice(index, index + 3).join(" ");
+        chunks.push(index + 3 < words.length ? `${chunk} ` : chunk);
+      }
+
+      replyRef.current = "";
+      setStreamingReply("");
+      setIsMockPending(true);
+      mockResponseActiveRef.current = true;
+
+      let chunkIndex = 0;
+      const streamNextChunk = () => {
+        if (!mockResponseActiveRef.current) return;
+
+        if (chunkIndex >= chunks.length) {
+          mockResponseActiveRef.current = false;
+          mockResponseTimeoutRef.current = null;
+          addAssistantMessage(replyRef.current);
+          replyRef.current = "";
+          setStreamingReply("");
+          setIsMockPending(false);
+          return;
+        }
+
+        replyRef.current += chunks[chunkIndex];
+        setStreamingReply(replyRef.current);
+        chunkIndex += 1;
+        mockResponseTimeoutRef.current = setTimeout(streamNextChunk, 80);
+      };
+
+      streamNextChunk();
+    },
+    [addAssistantMessage],
+  );
+
   const startRequest = useCallback(
     (request: AIRequest) => {
+      if (!useRealAI) {
+        const response =
+          mockResponse[Math.floor(Math.random() * mockResponse.length)];
+
+        getMockResponse(response);
+        return;
+      }
+
       replyRef.current = "";
       setStreamingReply("");
       sendMessage(request);
     },
-    [sendMessage],
+    [sendMessage, getMockResponse, useRealAI],
   );
 
   const sendStoredConversation = useCallback(
@@ -137,6 +213,25 @@ export default function ChatScreen() {
     [showActionError, startRequest],
   );
 
+  const stopResponse = () => {
+    if (!mockResponseActiveRef.current) {
+      stopPrompt();
+      return;
+    }
+
+    mockResponseActiveRef.current = false;
+    if (mockResponseTimeoutRef.current !== null) {
+      clearTimeout(mockResponseTimeoutRef.current);
+      mockResponseTimeoutRef.current = null;
+    }
+    setIsMockPending(false);
+    if (replyRef.current) {
+      addAssistantMessage(replyRef.current, "stopped");
+    }
+    replyRef.current = "";
+    setStreamingReply("");
+  };
+
   const retryFailedMessage = useCallback(
     (messageId: string) => {
       try {
@@ -160,20 +255,17 @@ export default function ChatScreen() {
     [chatId, showActionError, startRequest],
   );
 
-  const onSubmitPrompt = () => {
-    const content = promptInput.trim();
-    if (!content || !conversation || !hasHydrated || isPending) return;
-
-    try {
-      addMessage(conversation.id, MessageRole.USER, content);
-      sendStoredConversation(conversation.id);
-      setPromptInput("");
-    } catch (error) {
-      showActionError("Couldn't send your message", getErrorDescription(error));
-    }
-  };
-
   // Effect declaration
+  useEffect(
+    () => () => {
+      mockResponseActiveRef.current = false;
+      if (mockResponseTimeoutRef.current !== null) {
+        clearTimeout(mockResponseTimeoutRef.current);
+      }
+    },
+    [],
+  );
+
   useEffect(() => {
     if (
       autoSend !== "true" ||
@@ -187,10 +279,6 @@ export default function ChatScreen() {
     initialSendHandledRef.current = true;
     sendStoredConversation(conversation.id);
   }, [autoSend, conversation, hasHydrated, sendStoredConversation]);
-
-  const handleEditError = (message: string) => {
-    showActionError("Couldn't edit message", message);
-  };
 
   const dropdownOptions = (conversationId: string) => [
     {
@@ -298,7 +386,7 @@ export default function ChatScreen() {
             <ChatWrapper
               contexts={conversation}
               streamingReply={streamingReply}
-              isSending={isPending}
+              isSending={isSending}
               onResend={sendStoredConversation}
               onRetry={retryFailedMessage}
               onEditError={handleEditError}
@@ -315,8 +403,8 @@ export default function ChatScreen() {
               value={promptInput}
               onChangeText={setPromptInput}
               onPress={onSubmitPrompt}
-              onStop={stopPrompt}
-              isLoading={isPending}
+              onStop={stopResponse}
+              isLoading={isSending}
             />
           </View>
         </View>

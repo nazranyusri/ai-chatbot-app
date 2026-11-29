@@ -15,16 +15,19 @@ import BasicHeader from "../components/BasicHeader";
 import Button from "../components/Button";
 import ExceptionCard from "../components/ExceptionCard";
 import useConfirmationModal from "../hooks/useConfirmationModal";
+import Switch from "../components/Switch";
 
 export default function App() {
   // State declarations
   const [promptInput, setPromptInput] = useState<string>("");
 
   // Store declaration
+  const useRealAI = useChatStore((state) => state.useRealAI);
+  const setUseRealAI = useChatStore((state) => state.setUseRealAI);
   const hasHydrated = useChatStore((state) => state.hasHydrated);
   const hydrationError = useChatStore((state) => state.hydrationError);
   const createConversation = useChatStore((state) => state.createConversation);
-  const addMessage = useChatStore((state) => state.addMessage);
+  const addMessageToStore = useChatStore((state) => state.addMessage);
   const { showModal, closeModal } = useConfirmationModal();
 
   // Function declaration
@@ -34,7 +37,7 @@ export default function App() {
 
     try {
       const conversationId = createConversation();
-      addMessage(conversationId, MessageRole.USER, content);
+      addMessageToStore(conversationId, MessageRole.USER, content);
       setPromptInput("");
       router.push({
         pathname: "/chat/[chatId]",
@@ -99,6 +102,12 @@ export default function App() {
               onChangeText={setPromptInput}
               onPress={onSubmitPrompt}
             />
+            <View className="mt-8 flex-row items-center justify-center gap-2">
+              <Text className="text-text-primary text-base">
+                Connect to the AI provider for real responses
+              </Text>
+              <Switch value={useRealAI} onValueChange={setUseRealAI} />
+            </View>
           </View>
         </View>
       </KeyboardAvoidingView>

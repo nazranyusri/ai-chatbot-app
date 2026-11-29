@@ -79,6 +79,23 @@ describe("chat store", () => {
     expect(restoredConversation?.messages[0]?.content).toBe("Saved question");
   });
 
+  it("persists and restores the real AI preference", async () => {
+    useChatStore.getState().setUseRealAI(true);
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const persistedValue = await AsyncStorage.getItem(STORAGE_KEY);
+    expect(persistedValue).not.toBeNull();
+    if (!persistedValue) {
+      throw new Error("Chat state was not persisted.");
+    }
+
+    useChatStore.getState().setUseRealAI(false);
+    await AsyncStorage.setItem(STORAGE_KEY, persistedValue);
+    await useChatStore.persist.rehydrate();
+
+    expect(useChatStore.getState().useRealAI).toBe(true);
+  });
+
   it("deletes only the selected conversation", () => {
     const firstConversationId = useChatStore.getState().createConversation();
     const secondConversationId = useChatStore.getState().createConversation();

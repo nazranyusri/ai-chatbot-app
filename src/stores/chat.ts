@@ -12,8 +12,10 @@ import {
 
 interface ChatStore {
   conversations: Chat[];
+  useRealAI: boolean;
   hasHydrated: boolean;
   hydrationError: string | null;
+  setUseRealAI: (useRealAI: boolean) => void;
   createConversation: () => string;
   deleteConversation: (conversationId: string) => void;
   addMessage: (
@@ -34,9 +36,12 @@ interface ChatStore {
 export const useChatStore = create<ChatStore>()(
   persist(
     (set) => ({
+      useRealAI: false,
       conversations: [],
       hasHydrated: false,
       hydrationError: null,
+
+      setUseRealAI: (useRealAI) => set({ useRealAI }),
 
       createConversation: () => {
         const conversation = createConversation();
@@ -113,7 +118,10 @@ export const useChatStore = create<ChatStore>()(
     {
       name: STORAGE_KEY,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ conversations: state.conversations }),
+      partialize: (state) => ({
+        conversations: state.conversations,
+        useRealAI: state.useRealAI,
+      }),
       onRehydrateStorage: () => (state, error) => {
         if (error) {
           state?.setHydrationError(
