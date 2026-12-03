@@ -81,7 +81,7 @@ export function useChat(options: useChatOptions = {}) {
     },
   });
 
-  const sendMessage = (request: AIRequest) => {
+  const getAIResponse = (request: AIRequest) => {
     if (abortControllerRef.current) return;
 
     isSettledRef.current = false;
@@ -98,7 +98,7 @@ export function useChat(options: useChatOptions = {}) {
   };
 
   return {
-    sendMessage,
+    getAIResponse,
     stopPrompt,
     isPending: mutation.isPending,
     isError: mutation.isError,

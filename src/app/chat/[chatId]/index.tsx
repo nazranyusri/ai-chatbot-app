@@ -38,7 +38,6 @@ export default function ChatScreen() {
   const replyRef = useRef("");
   const initialSendHandledRef = useRef(false);
   const mockResponseActiveRef = useRef(false);
-  const isLeavingForHistoryRef = useRef(false);
   const mockResponseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -74,8 +73,22 @@ export default function ChatScreen() {
     [closeModal, showModal],
   );
 
+  const addAssistantMessage = useCallback(
+    (content: string, status?: "failed" | "stopped") => {
+      try {
+        addMessageToStore(chatId, MessageRole.ASSISTANT, content, status);
+      } catch (error) {
+        showActionError(
+          "Couldn't save the response",
+          getErrorDescription(error),
+        );
+      }
+    },
+    [addMessageToStore, chatId, showActionError],
+  );
+
   // Hook declaration
-  const { sendMessage, isPending, stopPrompt } = useChat({
+  const { getAIResponse, isPending, stopPrompt } = useChat({
     onToken: (token) => {
       replyRef.current += token;
       setStreamingReply((current) => current + token);
@@ -99,37 +112,6 @@ export default function ChatScreen() {
   const isSending = isPending || isMockPending;
 
   // Function declaration
-  const addAssistantMessage = useCallback(
-    (content: string, status?: "failed" | "stopped") => {
-      try {
-        addMessageToStore(chatId, MessageRole.ASSISTANT, content, status);
-      } catch (error) {
-        showActionError(
-          "Couldn't save the response",
-          getErrorDescription(error),
-        );
-      }
-    },
-    [addMessageToStore, chatId, showActionError],
-  );
-
-  const onSubmitPrompt = () => {
-    const content = promptInput.trim();
-    if (!content || !conversation || !hasHydrated || isSending) return;
-
-    try {
-      addMessageToStore(conversation.id, MessageRole.USER, content);
-      sendStoredConversation(conversation.id);
-      setPromptInput("");
-    } catch (error) {
-      showActionError("Couldn't send your message", getErrorDescription(error));
-    }
-  };
-
-  const handleEditError = (message: string) => {
-    showActionError("Couldn't edit message", message);
-  };
-
   const getMockResponse = useCallback(
     (response: string) => {
       const words = response.trim().split(/\s+/);
@@ -167,7 +149,7 @@ export default function ChatScreen() {
 
       streamNextChunk();
     },
-    [addAssistantMessage],
+    [addAssistantMessage, setStreamingReply, setIsMockPending],
   );
 
   const startRequest = useCallback(
@@ -182,9 +164,9 @@ export default function ChatScreen() {
 
       replyRef.current = "";
       setStreamingReply("");
-      sendMessage(request);
+      getAIResponse(request);
     },
-    [sendMessage, getMockResponse, useRealAI],
+    [getAIResponse, getMockResponse, useRealAI],
   );
 
   const sendStoredConversation = useCallback(
@@ -212,6 +194,23 @@ export default function ChatScreen() {
     [showActionError, startRequest],
   );
 
+  const onSubmitPrompt = () => {
+    const content = promptInput.trim();
+    if (!content || !conversation || !hasHydrated || isSending) return;
+
+    try {
+      addMessageToStore(conversation.id, MessageRole.USER, content);
+      sendStoredConversation(conversation.id);
+      setPromptInput("");
+    } catch (error) {
+      showActionError("Couldn't send your message", getErrorDescription(error));
+    }
+  };
+
+  const handleEditError = (message: string) => {
+    showActionError("Couldn't edit message", message);
+  };
+
   const stopResponse = () => {
     if (!mockResponseActiveRef.current) {
       stopPrompt();
@@ -231,28 +230,25 @@ export default function ChatScreen() {
     setStreamingReply("");
   };
 
-  const retryFailedMessage = useCallback(
-    (messageId: string) => {
-      try {
-        const latestConversation = getConversationOrThrow(
-          useChatStore.getState().conversations,
-          chatId,
-        );
+  const retryFailedMessage = (messageId: string) => {
+    try {
+      const latestConversation = getConversationOrThrow(
+        useChatStore.getState().conversations,
+        chatId,
+      );
 
-        const { conversationID, messages } = createRetryRequest(
-          latestConversation,
-          messageId,
-        );
-        startRequest({ conversationID, messages });
-      } catch (error) {
-        showActionError(
-          "Couldn't retry this response",
-          getErrorDescription(error),
-        );
-      }
-    },
-    [chatId, showActionError, startRequest],
-  );
+      const { conversationID, messages } = createRetryRequest(
+        latestConversation,
+        messageId,
+      );
+      startRequest({ conversationID, messages });
+    } catch (error) {
+      showActionError(
+        "Couldn't retry this response",
+        getErrorDescription(error),
+      );
+    }
+  };
 
   // Effect declaration
   useEffect(
@@ -279,13 +275,6 @@ export default function ChatScreen() {
     sendStoredConversation(conversation.id);
   }, [autoSend, conversation, hasHydrated, sendStoredConversation]);
 
-  useEffect(() => {
-    if (!hasHydrated || conversation || isLeavingForHistoryRef.current) return;
-
-    isLeavingForHistoryRef.current = true;
-    router.replace("/history");
-  }, [conversation, hasHydrated]);
-
   const dropdownOptions = (conversationId: string) => [
     {
       label: "Delete",
@@ -301,7 +290,6 @@ export default function ChatScreen() {
           },
           onSubmitLabel: "Delete",
           onSubmit: () => {
-            isLeavingForHistoryRef.current = true;
             closeModal();
             router.replace("/history");
             deleteConversation(conversationId);

@@ -54,7 +54,7 @@ describe("useChat", () => {
     );
 
     await act(async () => {
-      result.current.sendMessage(request);
+      result.current.getAIResponse(request);
     });
     await waitFor(() => {
       expect(onToken).toHaveBeenCalledWith("Partial response");
@@ -116,7 +116,7 @@ describe("useChat", () => {
     );
 
     await act(async () => {
-      result.current.sendMessage(request);
+      result.current.getAIResponse(request);
     });
     await waitFor(() => {
       expect(onError).toHaveBeenCalledWith(streamError);
@@ -124,7 +124,7 @@ describe("useChat", () => {
     });
 
     await act(async () => {
-      result.current.sendMessage(request);
+      result.current.getAIResponse(request);
     });
     await waitFor(() => {
       expect(onComplete).toHaveBeenCalledTimes(1);

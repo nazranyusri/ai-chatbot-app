@@ -29,11 +29,7 @@ export async function* sendChatMessage(
       buffer = events.pop() ?? "";
 
       for (const event of events) {
-        const data = event
-          .split("\n")
-          .filter((line) => line.startsWith("data:"))
-          .map((line) => line.slice(5).trim())
-          .join("\n");
+        const data = event.startsWith("data:") ? event.slice(5).trim() : "";
 
         if (!data) continue;
 
